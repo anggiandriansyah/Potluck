@@ -883,6 +883,14 @@
       // Ganti URL di bawah ini dengan link undangan grup WhatsApp tim kamu yang asli
       const WA_GROUP_URL = "https://chat.whatsapp.com/GANTI-DENGAN-LINK-GRUP-WA";
 
+      const SUPABASE_URL = "https://bpyamvvupkqffbymnnfx.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_cw28tOZ-eqxxshtNtYjnjg_Re67RX-r";
+      const SB_HEADERS = {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json"
+      };
+
       const STORAGE_THEME_KEY = "potluck-spinwheel-theme";
       const STORAGE_DEVICE_KEY = "potloki-device-id";
       const STORAGE_MY_RECORD_KEY = "potloki-my-record-v1";
@@ -1034,18 +1042,87 @@
         }
       }
 
+      function computeRemainingSlots(cats, assignments) {
+        const used = {};
+        assignments.forEach(function (a) {
+          used[a.categoryId] = (used[a.categoryId] || 0) + 1;
+        });
+        const remainingCats = cats.map(function (c) {
+          return {
+            id: c.id,
+            count: Math.max(0, c.count - (used[c.id] || 0))
+          };
+        });
+        return buildInterleavedSlots(remainingCats);
+      }
+
+      async function fetchStateFromSupabase() {
+        const catRes = await fetch(SUPABASE_URL + "/rest/v1/potloki_categories?select=*&order=sort_order.asc", {
+          headers: SB_HEADERS,
+          cache: "no-store"
+        });
+        const asgRes = await fetch(SUPABASE_URL + "/rest/v1/potloki_assignments?select=*&order=turn_number.asc", {
+          headers: SB_HEADERS,
+          cache: "no-store"
+        });
+        if (!catRes.ok || !asgRes.ok) {
+          throw new Error("Supabase fetch failed");
+        }
+        const rawCats = await catRes.json();
+        const rawAsg = await asgRes.json();
+        if (!Array.isArray(rawCats) || rawCats.length === 0) {
+          throw new Error("Supabase categories empty");
+        }
+        const cats = rawCats.map(function (c) {
+          return {
+            id: c.id,
+            name: c.name,
+            count: Number(c.quota) || 0,
+            color: c.color
+          };
+        });
+        const asg = rawAsg.map(function (a) {
+          return {
+            turnNumber: a.turn_number,
+            deviceId: a.device_id,
+            name: a.name,
+            categoryId: a.category_id,
+            categoryName: a.category_name,
+            categoryColor: a.category_color,
+            spunAt: a.spun_at
+          };
+        });
+        return {
+          categories: cats,
+          slots: computeRemainingSlots(cats, asg),
+          assignments: asg
+        };
+      }
+
       async function syncStateFromServer() {
+        let synced = false;
+
         try {
-          const res = await fetch("/api/state", { cache: "no-store" });
-          if (res.ok) {
-            const data = await res.json();
-            if (data && Array.isArray(data.slots) && Array.isArray(data.assignments)) {
-              appState = data;
-              saveLocalFallbackState(appState);
-            }
-          }
+          appState = await fetchStateFromSupabase();
+          saveLocalFallbackState(appState);
+          synced = true;
         } catch (err) {
-          if (!appState) appState = loadLocalFallbackState();
+          synced = false;
+        }
+
+        if (!synced) {
+          try {
+            const res = await fetch("/api/state", { cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && Array.isArray(data.slots) && Array.isArray(data.assignments)) {
+                appState = data;
+                saveLocalFallbackState(appState);
+              }
+            }
+          } catch (err) {
+            if (!appState) appState = loadLocalFallbackState();
+          }
         }
 
         if (!appState) appState = loadLocalFallbackState();
@@ -1476,28 +1553,77 @@
       async function commitSpinResult(pickedIndex) {
         const spunAt = formatTimeNow();
         let committedRecord = null;
+        const chosenCatId = appState.slots[pickedIndex];
+        const chosenCat = getCategoryById(chosenCatId) || { name: "Kategori", color: "#64748b" };
 
+        // 1) Primary: save to Supabase shared database
         try {
-          const res = await fetch("/api/spin", {
+          const sbRes = await fetch(SUPABASE_URL + "/rest/v1/potloki_assignments", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: Object.assign({ "Prefer": "return=representation" }, SB_HEADERS),
             body: JSON.stringify({
-              deviceId: deviceId,
+              turn_number: appState.assignments.length + 1,
+              device_id: deviceId,
               name: currentUserName,
-              pickedIndex: pickedIndex,
-              spunAt: spunAt
+              category_id: chosenCatId,
+              category_name: chosenCat.name,
+              category_color: chosenCat.color,
+              spun_at: spunAt
             })
           });
-          const data = await res.json();
-          if (res.ok && data.record) {
-            appState = data.state;
-            committedRecord = data.record;
-          } else if (data.existing) {
-            appState = data.state || appState;
-            committedRecord = data.existing;
+          if (sbRes.ok) {
+            const rows = await sbRes.json();
+            if (Array.isArray(rows) && rows[0]) {
+              const row = rows[0];
+              committedRecord = {
+                turnNumber: row.turn_number,
+                deviceId: row.device_id,
+                name: row.name,
+                categoryId: row.category_id,
+                categoryName: row.category_name,
+                categoryColor: row.category_color,
+                spunAt: row.spun_at
+              };
+              try {
+                appState = await fetchStateFromSupabase();
+              } catch (e) {
+                appState.slots.splice(pickedIndex, 1);
+                appState.assignments.push(committedRecord);
+              }
+            }
+          } else if (sbRes.status === 409) {
+            // Device already spun in Supabase
+            appState = await fetchStateFromSupabase();
+            committedRecord = appState.assignments.find(function (a) { return a.deviceId === deviceId; }) || null;
           }
         } catch (err) {
-          // Offline fallback if server is unavailable
+          // Fall through to local server / localStorage fallback
+        }
+
+        // 2) Secondary: local server API fallback
+        if (!committedRecord) {
+          try {
+            const res = await fetch("/api/spin", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                deviceId: deviceId,
+                name: currentUserName,
+                pickedIndex: pickedIndex,
+                spunAt: spunAt
+              })
+            });
+            const data = await res.json();
+            if (res.ok && data.record) {
+              appState = data.state;
+              committedRecord = data.record;
+            } else if (data.existing) {
+              appState = data.state || appState;
+              committedRecord = data.existing;
+            }
+          } catch (err) {
+            // Fall through to offline fallback
+          }
         }
 
         if (!committedRecord) {
