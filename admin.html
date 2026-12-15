@@ -8,16 +8,23 @@
   <title>POTLOKI Admin - Pantau Peserta & Pengaturan</title>
   <style>
     :root {
-      --bg: #faf8f5;
-      --surface: #ffffff;
+      --bg: #d7b48a;
+      --surface: #fffdf9;
       --surface-alt: #f3efe8;
-      --border: #dcd5c9;
-      --border-subtle: #eae4da;
+      --border: #c9b9a3;
+      --border-subtle: #e5dacb;
       --text: #1c1917;
-      --text-muted: #57534e;
+      --text-muted: #524a42;
       --placeholder: #78716c;
       --accent: #c2410c;
       --accent-fg: #ffffff;
+      --bg-floor-a: #e8d2b4;
+      --bg-floor-b: #dfc5a2;
+      --bg-plank-line: #cbb08b;
+      --bg-rug: rgba(151, 181, 170, 0.24);
+      --bg-sun: rgba(255, 250, 232, 0.58);
+      --bg-edge: rgba(138, 104, 68, 0.22);
+      --topbar-bg: rgba(255, 253, 249, 0.88);
       --danger: #9f1239;
       --danger-bg: #fff1f2;
       --danger-border: #fecdd3;
@@ -34,16 +41,23 @@
     }
 
     [data-theme="dark"] {
-      --bg: #141210;
+      --bg: #292018;
       --surface: #1e1b18;
       --surface-alt: #27231f;
-      --border: #3d3730;
-      --border-subtle: #2f2a24;
+      --border: #4a3d31;
+      --border-subtle: #332a22;
       --text: #f5f2ec;
-      --text-muted: #c2bab0;
-      --placeholder: #8c847a;
+      --text-muted: #c8bfb4;
+      --placeholder: #948a7e;
       --accent: #fb923c;
       --accent-fg: #141210;
+      --bg-floor-a: #2f251c;
+      --bg-floor-b: #281f17;
+      --bg-plank-line: #1c150f;
+      --bg-rug: rgba(57, 77, 72, 0.28);
+      --bg-sun: rgba(251, 191, 36, 0.08);
+      --bg-edge: rgba(10, 8, 6, 0.45);
+      --topbar-bg: rgba(30, 27, 24, 0.88);
       --danger: #fda4af;
       --danger-bg: #3b151e;
       --danger-border: #881337;
@@ -78,6 +92,23 @@
     body {
       min-height: 100vh;
       min-height: 100dvh;
+      background-image:
+        radial-gradient(ellipse 85% 42% at 50% 0%, var(--bg-sun), transparent 72%),
+        radial-gradient(ellipse 88% 68% at 50% 54%, var(--bg-rug), transparent 74%),
+        radial-gradient(circle at 50% 50%, transparent 56%, var(--bg-edge) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='48' viewBox='0 0 144 48'%3E%3Crect width='144' height='24' fill='%23e8d2b4'/%3E%3Crect y='24' width='144' height='24' fill='%23dfc5a2'/%3E%3Crect x='72' y='0' width='72' height='24' fill='%23e3caaa'/%3E%3Crect x='36' y='24' width='72' height='24' fill='%23e6ceaf'/%3E%3Crect y='22' width='144' height='2' fill='%23c4a680'/%3E%3Crect y='46' width='144' height='2' fill='%23c4a680'/%3E%3Crect x='0' y='0' width='2' height='24' fill='%23c4a680'/%3E%3Crect x='72' y='0' width='2' height='24' fill='%23c4a680'/%3E%3Crect x='36' y='24' width='2' height='24' fill='%23c4a680'/%3E%3Crect x='108' y='24' width='2' height='24' fill='%23c4a680'/%3E%3C/svg%3E");
+      background-size: 100% 100%, 100% 100%, 100% 100%, 144px 48px;
+      background-attachment: fixed;
+    }
+
+    [data-theme="dark"] body {
+      background-image:
+        radial-gradient(ellipse 85% 42% at 50% 0%, var(--bg-sun), transparent 72%),
+        radial-gradient(ellipse 88% 68% at 50% 54%, var(--bg-rug), transparent 74%),
+        radial-gradient(circle at 50% 50%, transparent 56%, var(--bg-edge) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='48' viewBox='0 0 144 48'%3E%3Crect width='144' height='24' fill='%232f251c'/%3E%3Crect y='24' width='144' height='24' fill='%23281f17'/%3E%3Crect x='72' y='0' width='72' height='24' fill='%232b2119'/%3E%3Crect x='36' y='24' width='72' height='24' fill='%2333281f'/%3E%3Crect y='22' width='144' height='2' fill='%231b140e'/%3E%3Crect y='46' width='144' height='2' fill='%231b140e'/%3E%3Crect x='0' y='0' width='2' height='24' fill='%231b140e'/%3E%3Crect x='72' y='0' width='2' height='24' fill='%231b140e'/%3E%3Crect x='36' y='24' width='2' height='24' fill='%231b140e'/%3E%3Crect x='108' y='24' width='2' height='24' fill='%231b140e'/%3E%3C/svg%3E");
+      background-size: 100% 100%, 100% 100%, 100% 100%, 144px 48px;
+      background-attachment: fixed;
     }
 
     button,
@@ -112,8 +143,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      background-color: var(--topbar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 2px 10px rgba(28, 25, 23, 0.08);
       margin-bottom: 20px;
     }
 
