@@ -947,6 +947,169 @@
       background-color: rgba(255, 255, 255, 0.16);
     }
 
+    /* Terms & Rundown 2-Page Modal */
+    .terms-card {
+      max-width: 470px;
+      text-align: left;
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 20px 18px 18px;
+    }
+
+    .terms-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .terms-step-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .terms-title {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .terms-sub {
+      margin: 0 0 14px;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .terms-list {
+      list-style: none;
+      margin: 0 0 18px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .terms-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8125rem;
+      line-height: 1.45;
+    }
+
+    .terms-num {
+      flex: 0 0 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      color: var(--accent-fg);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .terms-item-title {
+      display: block;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .terms-item-desc {
+      display: block;
+      color: var(--text-muted);
+    }
+
+    .rundown-list {
+      list-style: none;
+      margin: 0 0 10px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .rundown-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--surface);
+      font-size: 0.875rem;
+    }
+
+    .rundown-list li:last-child {
+      border-bottom: none;
+    }
+
+    .rundown-time {
+      flex: 0 0 58px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .rundown-act {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .rundown-note {
+      margin: 0 0 14px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .agree-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface-alt);
+      cursor: pointer;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .agree-box input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 1px 0 0;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+      cursor: pointer;
+    }
+
+    .terms-dl-status {
+      margin: 0 0 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--success-text);
+    }
+
     @keyframes modalPop {
       from {
         opacity: 0;
@@ -1234,6 +1397,95 @@
 
   <canvas id="confettiCanvas" aria-hidden="true"></canvas>
 
+  <!-- TERMS & RUNDOWN MODAL (BEFORE SPINWHEEL) -->
+  <div id="termsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+    <div class="modal-card terms-card">
+      <div class="terms-head">
+        <span id="termsStepLabel" class="terms-step-label">Halaman 1 dari 2</span>
+        <button id="downloadTermsPngBtn" type="button" class="btn-icon" aria-label="Unduh info acara sebagai gambar PNG" title="Unduh gambar (PNG)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p id="termsDlStatus" class="terms-dl-status hidden" role="status"></p>
+
+      <!-- PAGE 1: SYARAT & KETENTUAN -->
+      <div id="termsPage1">
+        <h2 id="termsModalTitle" class="terms-title">Syarat & Ketentuan POTLOKI</h2>
+        <p class="terms-sub">Baca ketentuan berikut sebelum memutar spinwheel.</p>
+
+        <ol class="terms-list">
+          <li>
+            <span class="terms-num">1</span>
+            <div>
+              <span class="terms-item-title">Tidak dapat diwakilkan</span>
+              <span class="terms-item-desc">Putaran spinwheel wajib dilakukan langsung oleh peserta yang bersangkutan.</span>
+            </div>
+          </li>
+          <li>
+            <span class="terms-num">2</span>
+            <div>
+              <span class="terms-item-title">Hanya berlaku 1 kali</span>
+              <span class="terms-item-desc">Setiap peserta dan perangkat hanya memiliki 1 kesempatan memutar spinwheel.</span>
+            </div>
+          </li>
+          <li>
+            <span class="terms-num">3</span>
+            <div>
+              <span class="terms-item-title">Jujur dan tanpa kecurangan</span>
+              <span class="terms-item-desc">Seluruh proses undian berjalan secara adil tanpa manipulasi dalam bentuk apa pun.</span>
+            </div>
+          </li>
+          <li>
+            <span class="terms-num">4</span>
+            <div>
+              <span class="terms-item-title">Hasil bersifat final</span>
+              <span class="terms-item-desc">Kategori makanan yang sudah didapatkan tidak dapat ditukar atau dialihkan ke peserta lain.</span>
+            </div>
+          </li>
+          <li>
+            <span class="terms-num">5</span>
+            <div>
+              <span class="terms-item-title">Wajib bergabung ke grup WhatsApp</span>
+              <span class="terms-item-desc">Setelah selesai memutar spinwheel, peserta wajib masuk ke grup WhatsApp POTLOKI untuk koordinasi acara.</span>
+            </div>
+          </li>
+        </ol>
+
+        <button id="termsNextBtn" type="button" class="btn-primary btn-full">Selanjutnya: Lihat Rundown Acara</button>
+      </div>
+
+      <!-- PAGE 2: RUNDOWN ACARA & PERSETUJUAN -->
+      <div id="termsPage2" class="hidden">
+        <h2 class="terms-title">Rundown Acara POTLOKI</h2>
+        <p class="terms-sub">Lokasi: Menara BRILiaN BRI Jakarta, Lt. 37</p>
+
+        <ul class="rundown-list">
+          <li><span class="rundown-time">12.45</span><span class="rundown-act">Mulai POTLOKI</span></li>
+          <li><span class="rundown-time">13.10</span><span class="rundown-act">Makan Tengah Bersama</span></li>
+          <li><span class="rundown-time">14.30</span><span class="rundown-act">Tukar Kado</span></li>
+          <li><span class="rundown-time">15.00</span><span class="rundown-act">Buka Kado</span></li>
+          <li><span class="rundown-time">15.30</span><span class="rundown-act">Foto Bersama</span></li>
+        </ul>
+        <p class="rundown-note">*Waktu dapat menyesuaikan dengan situasi dan kondisi di lokasi.</p>
+
+        <label class="agree-box" for="termsAgreeCheck">
+          <input id="termsAgreeCheck" type="checkbox" />
+          <span>Saya telah membaca Syarat & Ketentuan serta bersedia mengikuti seluruh rangkaian acara POTLOKI.</span>
+        </label>
+
+        <div class="btn-row">
+          <button id="termsBackBtn" type="button">Kembali</button>
+          <button id="termsProceedBtn" type="button" class="btn-primary btn-grow" disabled>Lanjutkan ke Spinwheel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- WINNER MODAL -->
   <div id="winnerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winnerNameTitle">
     <div class="modal-card">
@@ -1303,6 +1555,7 @@
       let rotation = 0;
       let isSpinning = false;
       let storyUnlocked = false;
+      let termsAccepted = false;
       let soundEnabled = true;
       let audioCtx = null;
       let toastTimer = null;
@@ -1372,6 +1625,17 @@
       const waCopyStatus = document.getElementById("waCopyStatus");
       const waCopyBtn = document.getElementById("waCopyBtn");
       const waContinueBtn = document.getElementById("waContinueBtn");
+
+      const termsModal = document.getElementById("termsModal");
+      const termsStepLabel = document.getElementById("termsStepLabel");
+      const downloadTermsPngBtn = document.getElementById("downloadTermsPngBtn");
+      const termsDlStatus = document.getElementById("termsDlStatus");
+      const termsPage1 = document.getElementById("termsPage1");
+      const termsPage2 = document.getElementById("termsPage2");
+      const termsNextBtn = document.getElementById("termsNextBtn");
+      const termsBackBtn = document.getElementById("termsBackBtn");
+      const termsAgreeCheck = document.getElementById("termsAgreeCheck");
+      const termsProceedBtn = document.getElementById("termsProceedBtn");
 
       waLinkDisplay.textContent = WA_GROUP_URL;
 
@@ -2220,6 +2484,169 @@
         waGroupModal.classList.add("hidden");
       }
 
+      function setTermsPage(pageNum) {
+        const isPage2 = pageNum === 2;
+        termsPage1.classList.toggle("hidden", isPage2);
+        termsPage2.classList.toggle("hidden", !isPage2);
+        termsStepLabel.textContent = isPage2 ? "Halaman 2 dari 2" : "Halaman 1 dari 2";
+        const card = termsModal.querySelector(".terms-card");
+        if (card) card.scrollTop = 0;
+      }
+
+      function openTermsModal() {
+        termsDlStatus.classList.add("hidden");
+        termsAgreeCheck.checked = false;
+        termsProceedBtn.disabled = true;
+        setTermsPage(1);
+        termsModal.classList.remove("hidden");
+      }
+
+      function closeTermsModal() {
+        termsModal.classList.add("hidden");
+      }
+
+      function drawWrappedCanvasText(c, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(" ");
+        let line = "";
+        let curY = y;
+        for (let i = 0; i < words.length; i++) {
+          const testLine = line ? (line + " " + words[i]) : words[i];
+          if (c.measureText(testLine).width > maxWidth && line) {
+            c.fillText(line, x, curY);
+            line = words[i];
+            curY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        if (line) {
+          c.fillText(line, x, curY);
+          curY += lineHeight;
+        }
+        return curY;
+      }
+
+      function downloadTermsAsPng() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080;
+        canvas.height = 1380;
+        const c = canvas.getContext("2d");
+        if (!c) return;
+
+        // Background
+        const bgGrad = c.createLinearGradient(0, 0, 0, canvas.height);
+        bgGrad.addColorStop(0, "#0b192c");
+        bgGrad.addColorStop(0.24, "#132c4d");
+        bgGrad.addColorStop(0.24, "#f4f8fc");
+        bgGrad.addColorStop(1, "#e6eff8");
+        c.fillStyle = bgGrad;
+        c.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Top BRI orange stripe
+        c.fillStyle = "#f37021";
+        c.fillRect(0, 0, canvas.width, 14);
+
+        // Header text
+        c.fillStyle = "#fb923c";
+        c.font = "800 26px ui-monospace, Consolas, monospace";
+        c.fillText("MENARA BRILiaN BRI JAKARTA  |  LT. 37", 72, 92);
+
+        c.fillStyle = "#ffffff";
+        c.font = "800 62px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText("POTLOKI", 72, 172);
+
+        c.fillStyle = "#cbd5e1";
+        c.font = "600 28px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText("Potluck With Loki - Syarat, Ketentuan & Rundown Acara", 72, 224);
+
+        // White Card Container
+        c.fillStyle = "#ffffff";
+        c.beginPath();
+        c.roundRect(56, 286, 968, 1020, 24);
+        c.fill();
+        c.strokeStyle = "#cbd5e1";
+        c.lineWidth = 2;
+        c.stroke();
+
+        // Section 1: Syarat & Ketentuan
+        let y = 356;
+        c.fillStyle = "#00529b";
+        c.font = "800 34px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText("Syarat & Ketentuan", 96, y);
+        y += 42;
+
+        const rules = [
+          "1. Tidak dapat diwakilkan: putaran spinwheel wajib dilakukan langsung oleh peserta bersangkutan.",
+          "2. Hanya berlaku 1 kali: setiap peserta dan perangkat hanya mendapat 1 kesempatan memutar.",
+          "3. Jujur dan tanpa kecurangan: proses undian berjalan adil tanpa manipulasi dalam bentuk apa pun.",
+          "4. Hasil bersifat final: kategori makanan yang sudah didapat tidak dapat ditukar dengan peserta lain.",
+          "5. Wajib gabung grup WhatsApp: setelah spinwheel, peserta wajib masuk ke grup POTLOKI."
+        ];
+
+        c.fillStyle = "#1e293b";
+        c.font = "500 24px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        rules.forEach(function (r) {
+          y = drawWrappedCanvasText(c, r, 96, y, 888, 34);
+          y += 14;
+        });
+
+        // Divider
+        y += 12;
+        c.strokeStyle = "#e2e8f0";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(96, y);
+        c.lineTo(984, y);
+        c.stroke();
+        y += 56;
+
+        // Section 2: Rundown Acara
+        c.fillStyle = "#00529b";
+        c.font = "800 34px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText("Rundown Acara", 96, y);
+        y += 44;
+
+        const schedule = [
+          ["12.45", "Mulai POTLOKI"],
+          ["13.10", "Makan Tengah Bersama"],
+          ["14.30", "Tukar Kado"],
+          ["15.00", "Buka Kado"],
+          ["15.30", "Foto Bersama"]
+        ];
+
+        schedule.forEach(function (row) {
+          c.fillStyle = "#f1f5f9";
+          c.beginPath();
+          c.roundRect(96, y - 32, 888, 52, 10);
+          c.fill();
+
+          c.fillStyle = "#00529b";
+          c.font = "800 26px ui-monospace, Consolas, monospace";
+          c.fillText(row[0], 118, y + 3);
+
+          c.fillStyle = "#0f172a";
+          c.font = "600 26px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+          c.fillText(row[1], 246, y + 3);
+          y += 66;
+        });
+
+        y += 10;
+        c.fillStyle = "#64748b";
+        c.font = "italic 22px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText("*Waktu dapat menyesuaikan dengan situasi dan kondisi di lokasi.", 96, y);
+
+        const dataUrl = canvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = "POTLOKI-Syarat-dan-Rundown.png";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        termsDlStatus.textContent = "Gambar PNG berhasil diunduh.";
+        termsDlStatus.classList.remove("hidden");
+      }
+
       async function renderParticipantsTable() {
         await syncStateFromServer();
         participantsBody.innerHTML = "";
@@ -2388,12 +2815,17 @@
         storyUnlocked = true;
         toSpinBtn.disabled = false;
         showStep("spin");
+        if (!termsAccepted && !myRecord) {
+          openTermsModal();
+        }
       });
 
       previewResetBtn.addEventListener("click", async function () {
         if (!isAdminPreview) return;
         closeWinnerModal();
         closeWaModal();
+        closeTermsModal();
+        termsAccepted = false;
         isSpinning = false;
         await initAdminPreviewState();
         entryName.value = "Admin (Simulasi)";
@@ -2419,7 +2851,30 @@
         if (!storyUnlocked) return;
         await syncStateFromServer();
         showStep("spin");
+        if (!termsAccepted && !myRecord) {
+          openTermsModal();
+        }
       });
+
+      termsNextBtn.addEventListener("click", function () {
+        setTermsPage(2);
+      });
+
+      termsBackBtn.addEventListener("click", function () {
+        setTermsPage(1);
+      });
+
+      termsAgreeCheck.addEventListener("change", function () {
+        termsProceedBtn.disabled = !termsAgreeCheck.checked;
+      });
+
+      termsProceedBtn.addEventListener("click", function () {
+        if (!termsAgreeCheck.checked) return;
+        termsAccepted = true;
+        closeTermsModal();
+      });
+
+      downloadTermsPngBtn.addEventListener("click", downloadTermsAsPng);
 
       alreadyViewUsersBtn.addEventListener("click", function () { showStep("participants"); });
       alreadyFinishBtn.addEventListener("click", openWaModal);
