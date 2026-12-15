@@ -832,6 +832,58 @@
       display: block;
     }
 
+    /* Admin Preview Mode Bar */
+    .preview-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      border-radius: var(--radius-sm);
+      background-color: var(--lift-screen);
+      border: 1px solid var(--accent-warm);
+      color: #f8fafc;
+      font-size: 0.8125rem;
+    }
+
+    .preview-bar-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .preview-bar-title {
+      font-weight: 700;
+      color: var(--lift-led);
+    }
+
+    .preview-bar-sub {
+      font-size: 0.75rem;
+      color: var(--lift-led-sub);
+    }
+
+    .preview-bar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preview-bar button {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      background-color: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+    }
+
+    .preview-bar button:hover:not(:disabled) {
+      background-color: rgba(255, 255, 255, 0.16);
+    }
+
     @keyframes modalPop {
       from {
         opacity: 0;
@@ -987,6 +1039,18 @@
         </button>
       </div>
     </header>
+
+    <div id="adminPreviewBar" class="preview-bar hidden" role="status" aria-live="polite">
+      <div class="preview-bar-text">
+        <span class="preview-bar-title">Mode Simulasi Admin</span>
+        <span class="preview-bar-sub">Tampilan sama seperti peserta, data tidak disimpan ke database.</span>
+      </div>
+      <div class="preview-bar-actions">
+        <button id="previewSkipStoryBtn" type="button" class="hidden">Lewati Story</button>
+        <button id="previewResetBtn" type="button">Reset Simulasi</button>
+        <button id="previewExitBtn" type="button">Keluar Simulasi</button>
+      </div>
+    </div>
 
     <!-- STEP 1: KAHOOT-STYLE ENTRY -->
     <section id="stepEntry" class="entry-shell" aria-label="Masuk ke acara POTLOKI">
@@ -1155,6 +1219,8 @@
   <script>
     (function () {
       const VALID_PIN = "123457";
+      const ADMIN_PREVIEW_USER = "admin";
+      const ADMIN_PREVIEW_PIN = "admin";
       // Ganti URL di bawah ini dengan link undangan grup WhatsApp tim kamu yang asli
       const WA_GROUP_URL = "https://chat.whatsapp.com/JqzoZV9VKrI6oLyZdTA6cz?s=cl&p=i&iam=2";
 
@@ -1180,6 +1246,7 @@
       ];
 
       let deviceId = "";
+      let isAdminPreview = false;
       let currentUserName = "";
       let myRecord = null;
       let appState = null;
@@ -1196,6 +1263,10 @@
       const themeToggleBtn = document.getElementById("themeToggleBtn");
       const themeIconMoon = document.getElementById("themeIconMoon");
       const themeIconSun = document.getElementById("themeIconSun");
+      const adminPreviewBar = document.getElementById("adminPreviewBar");
+      const previewSkipStoryBtn = document.getElementById("previewSkipStoryBtn");
+      const previewResetBtn = document.getElementById("previewResetBtn");
+      const previewExitBtn = document.getElementById("previewExitBtn");
 
       const stepEntry = document.getElementById("stepEntry");
       const alreadySpunBox = document.getElementById("alreadySpunBox");
@@ -1375,7 +1446,55 @@
         };
       }
 
+      async function initAdminPreviewState() {
+        let cats = DEFAULT_CATEGORIES.map(function (c) { return Object.assign({}, c); });
+        try {
+          const catRes = await fetch(SUPABASE_URL + "/rest/v1/potloki_categories?select=*&order=sort_order.asc", {
+            headers: SB_HEADERS,
+            cache: "no-store"
+          });
+          if (catRes.ok) {
+            const rawCats = await catRes.json();
+            if (Array.isArray(rawCats) && rawCats.length > 0) {
+              cats = rawCats.map(function (c) {
+                return {
+                  id: c.id,
+                  name: c.name,
+                  count: Number(c.quota) || 0,
+                  color: c.color
+                };
+              });
+            }
+          }
+        } catch (err) {}
+
+        appState = {
+          categories: cats,
+          slots: computeRemainingSlots(cats, []),
+          assignments: []
+        };
+        myRecord = null;
+        updateEntryDeviceLockUI();
+      }
+
+      async function enableAdminPreview(prefillEntry) {
+        isAdminPreview = true;
+        deviceId = "admin-preview-sandbox";
+        adminPreviewBar.classList.remove("hidden");
+        await initAdminPreviewState();
+        if (prefillEntry) {
+          entryName.value = "Admin (Simulasi)";
+          entryPin.value = ADMIN_PREVIEW_PIN;
+        }
+      }
+
       async function syncStateFromServer() {
+        if (isAdminPreview) {
+          if (!appState) await initAdminPreviewState();
+          updateEntryDeviceLockUI();
+          return;
+        }
+
         let synced = false;
 
         try {
@@ -1419,6 +1538,11 @@
       }
 
       function updateEntryDeviceLockUI() {
+        if (isAdminPreview) {
+          alreadySpunBox.classList.add("hidden");
+          entryForm.classList.remove("hidden");
+          return;
+        }
         if (myRecord) {
           alreadySpunText.textContent = "Perangkat ini sudah melakukan spin sebelumnya: " + myRecord.name + " mendapat bagian " + myRecord.categoryName + ". Setiap perangkat hanya bisa 1 kali.";
           alreadySpunBox.classList.remove("hidden");
@@ -1474,6 +1598,9 @@
         stepStory.classList.toggle("hidden", stepName !== "story");
         stepSpin.classList.toggle("hidden", stepName !== "spin");
         stepParticipants.classList.toggle("hidden", stepName !== "participants");
+        if (previewSkipStoryBtn) {
+          previewSkipStoryBtn.classList.toggle("hidden", !isAdminPreview || stepName !== "story");
+        }
 
         if (stepName === "spin") {
           if (storyFrame && storyFrame.contentWindow) {
@@ -1832,6 +1959,30 @@
         const chosenCatId = appState.slots[pickedIndex];
         const chosenCat = getCategoryById(chosenCatId) || { name: "Kategori", color: "#64748b" };
 
+        if (isAdminPreview) {
+          // Isolated sandbox: never write to Supabase, server API, or localStorage
+          appState.slots.splice(pickedIndex, 1);
+          committedRecord = {
+            turnNumber: appState.assignments.length + 1,
+            deviceId: deviceId,
+            name: currentUserName,
+            categoryId: chosenCatId,
+            categoryName: chosenCat.name,
+            categoryColor: chosenCat.color,
+            spunAt: spunAt
+          };
+          appState.assignments.push(committedRecord);
+          myRecord = committedRecord;
+
+          isSpinning = false;
+          renderSpinUI();
+          drawWheel();
+          updateEntryDeviceLockUI();
+          playWinChime();
+          openWinnerModal(myRecord);
+          return;
+        }
+
         // 1) Primary: save to Supabase shared database
         try {
           const sbRes = await fetch(SUPABASE_URL + "/rest/v1/potloki_assignments", {
@@ -1988,10 +2139,16 @@
       }
 
       function openWinnerModal(record) {
-        winnerMeta.textContent = "Hasil Spin POTLOKI (" + record.spunAt + ")";
+        winnerMeta.textContent = (isAdminPreview ? "Simulasi Admin (" : "Hasil Spin POTLOKI (") + record.spunAt + ")";
         winnerNameTitle.textContent = record.name;
         winnerSwatch.style.backgroundColor = record.categoryColor;
         winnerCategoryText.textContent = "Bagian: " + record.categoryName;
+        const descEl = winnerModal.querySelector(".modal-desc");
+        if (descEl) {
+          descEl.textContent = isAdminPreview
+            ? "Mode Simulasi Admin: hasil ini tidak disimpan ke database peserta."
+            : "Minimal Rp35.000, porsi sharing 6 sampai 8 orang. Hasil sudah tersimpan untuk perangkat ini.";
+        }
         winnerModal.classList.remove("hidden");
         launchConfetti(record.categoryColor);
         modalFinishBtn.focus();
@@ -2135,6 +2292,26 @@
           entryName.focus();
           return;
         }
+
+        const isAdminCreds = (
+          nameVal.toLowerCase() === ADMIN_PREVIEW_USER &&
+          pinVal.toLowerCase() === ADMIN_PREVIEW_PIN
+        ) || (isAdminPreview && (pinVal === VALID_PIN || pinVal.toLowerCase() === ADMIN_PREVIEW_PIN));
+
+        if (isAdminCreds) {
+          if (!isAdminPreview) {
+            await enableAdminPreview(false);
+          }
+          currentUserName = nameVal;
+          storyGreeting.textContent = "Halo, " + currentUserName + "! Tonton Story POTLOKI dulu ya";
+          storyUnlocked = false;
+          toSpinBtn.disabled = true;
+          storyGateNote.textContent = "Mode Simulasi Admin: tonton story atau klik Lewati Story di bar atas.";
+          storyFrame.src = "story.html?embed=1";
+          showStep("story");
+          return;
+        }
+
         if (pinVal !== VALID_PIN) {
           showPinErrorToast("PIN salah! Periksa kembali PIN acara.");
           entryPin.select();
@@ -2154,6 +2331,29 @@
         storyGateNote.textContent = "Tonton animasi sampai habis (00:48) untuk mengaktifkan tombol Lanjutkan.";
         storyFrame.src = "story.html?embed=1";
         showStep("story");
+      });
+
+      previewSkipStoryBtn.addEventListener("click", function () {
+        if (!isAdminPreview) return;
+        storyUnlocked = true;
+        toSpinBtn.disabled = false;
+        showStep("spin");
+      });
+
+      previewResetBtn.addEventListener("click", async function () {
+        if (!isAdminPreview) return;
+        closeWinnerModal();
+        closeWaModal();
+        isSpinning = false;
+        await initAdminPreviewState();
+        entryName.value = "Admin (Simulasi)";
+        entryPin.value = ADMIN_PREVIEW_PIN;
+        showStep("entry");
+      });
+
+      previewExitBtn.addEventListener("click", function () {
+        const cleanUrl = window.location.origin + window.location.pathname;
+        window.location.href = cleanUrl;
       });
 
       window.addEventListener("message", function (e) {
@@ -2221,10 +2421,17 @@
       window.addEventListener("resize", drawWheel);
 
       // Init
-      deviceId = getOrCreateDeviceId();
       initTheme();
-      syncStateFromServer();
-      showStep("entry");
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("preview") === "admin") {
+        enableAdminPreview(true).then(function () {
+          showStep("entry");
+        });
+      } else {
+        deviceId = getOrCreateDeviceId();
+        syncStateFromServer();
+        showStep("entry");
+      }
     })();
   </script>
 </body>

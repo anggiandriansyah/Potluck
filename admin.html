@@ -835,6 +835,7 @@
         <span class="brand-sub">Admin</span>
       </div>
       <div class="top-actions">
+        <a id="previewUserBtn" href="https://potloki.vercel.app/?preview=admin" target="_blank" rel="noopener noreferrer" class="btn-link hidden" title="Buka tampilan peserta tanpa menyimpan data ke database">Simulasi User</a>
         <button id="refreshBtn" type="button" class="hidden" title="Muat ulang data dari Supabase">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
@@ -999,6 +1000,17 @@
 
         <div class="info-row">
           <div class="info-meta">
+            <div class="info-label">Simulasi Mode User (Khusus Admin)</div>
+            <div class="info-value">https://potloki.vercel.app/?preview=admin</div>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn-sm copy-btn" data-copy="https://potloki.vercel.app/?preview=admin">Salin</button>
+            <a href="https://potloki.vercel.app/?preview=admin" class="btn-link btn-sm" target="_blank" rel="noopener noreferrer">Buka Simulasi</a>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-meta">
             <div class="info-label">Halaman Peserta (User)</div>
             <div id="userUrlText" class="info-value">https://potloki.vercel.app/</div>
           </div>
@@ -1067,6 +1079,7 @@
       const themeIconMoon = document.getElementById("themeIconMoon");
       const themeIconSun = document.getElementById("themeIconSun");
       const refreshBtn = document.getElementById("refreshBtn");
+      const previewUserBtn = document.getElementById("previewUserBtn");
       const logoutBtn = document.getElementById("logoutBtn");
       const loginSection = document.getElementById("loginSection");
       const loginForm = document.getElementById("loginForm");
@@ -1701,6 +1714,7 @@
         loginSection.classList.toggle("hidden", isAuthed);
         adminApp.classList.toggle("hidden", !isAuthed);
         refreshBtn.classList.toggle("hidden", !isAuthed);
+        if (previewUserBtn) previewUserBtn.classList.toggle("hidden", !isAuthed);
         logoutBtn.classList.toggle("hidden", !isAuthed);
         if (isAuthed) {
           loadData(false);
