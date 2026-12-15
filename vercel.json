@@ -1,26 +1,26 @@
 {
   "framework": null,
   "outputDirectory": ".",
-  "rewrites": [
+  "routes": [
     {
-      "source": "/",
+      "src": "^/$",
       "has": [
         {
           "type": "host",
           "value": "makan-bareng.vercel.app"
         }
       ],
-      "destination": "/admin.html"
+      "dest": "/admin.html"
     },
     {
-      "source": "/",
+      "src": "^/$",
       "has": [
         {
           "type": "host",
           "value": "potloki-cadangan.vercel.app"
         }
       ],
-      "destination": "/manual-wheel.html"
+      "dest": "/manual-wheel.html"
     }
   ]
 }
