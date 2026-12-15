@@ -8,23 +8,34 @@
   <title>POTLOKI Admin - Pantau Peserta & Pengaturan</title>
   <style>
     :root {
-      --bg: #d7b48a;
-      --surface: #fffdf9;
-      --surface-alt: #f3efe8;
-      --border: #c9b9a3;
-      --border-subtle: #e5dacb;
-      --text: #1c1917;
-      --text-muted: #524a42;
-      --placeholder: #78716c;
-      --accent: #c2410c;
+      --bg: #e6eff8;
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --placeholder: #64748b;
+      --accent: #00529b;
+      --accent-warm: #f37021;
       --accent-fg: #ffffff;
-      --bg-floor-a: #e8d2b4;
-      --bg-floor-b: #dfc5a2;
-      --bg-plank-line: #cbb08b;
-      --bg-rug: rgba(151, 181, 170, 0.24);
-      --bg-sun: rgba(255, 250, 232, 0.58);
-      --bg-edge: rgba(138, 104, 68, 0.22);
-      --topbar-bg: rgba(255, 253, 249, 0.88);
+      --sky-top: #cfe2f7;
+      --sky-mid: #e6f0fa;
+      --sky-bot: #f4f8fc;
+      --tower-far: #bfd2e6;
+      --tower-mid: #9bb8d6;
+      --tower-main: #1b4f82;
+      --tower-glass: #2b6cb0;
+      --tower-line: rgba(255, 255, 255, 0.28);
+      --tower-win: rgba(255, 255, 255, 0.55);
+      --tower-win-warm: rgba(253, 224, 71, 0.72);
+      --lift-frame: #cbd5e1;
+      --lift-door: #e2e8f0;
+      --lift-seam: #94a3b8;
+      --lift-screen: #0b192c;
+      --lift-led: #fb923c;
+      --lift-led-sub: #93c5fd;
+      --topbar-bg: rgba(255, 255, 255, 0.88);
       --danger: #9f1239;
       --danger-bg: #fff1f2;
       --danger-border: #fecdd3;
@@ -41,23 +52,34 @@
     }
 
     [data-theme="dark"] {
-      --bg: #292018;
-      --surface: #1e1b18;
-      --surface-alt: #27231f;
-      --border: #4a3d31;
-      --border-subtle: #332a22;
-      --text: #f5f2ec;
-      --text-muted: #c8bfb4;
-      --placeholder: #948a7e;
-      --accent: #fb923c;
-      --accent-fg: #141210;
-      --bg-floor-a: #2f251c;
-      --bg-floor-b: #281f17;
-      --bg-plank-line: #1c150f;
-      --bg-rug: rgba(57, 77, 72, 0.28);
-      --bg-sun: rgba(251, 191, 36, 0.08);
-      --bg-edge: rgba(10, 8, 6, 0.45);
-      --topbar-bg: rgba(30, 27, 24, 0.88);
+      --bg: #081526;
+      --surface: rgba(15, 27, 46, 0.92);
+      --surface-alt: #162844;
+      --border: #284066;
+      --border-subtle: #1d3252;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --placeholder: #94a3b8;
+      --accent: #38bdf8;
+      --accent-warm: #fb923c;
+      --accent-fg: #081526;
+      --sky-top: #050d1a;
+      --sky-mid: #0a1b33;
+      --sky-bot: #112a4a;
+      --tower-far: #0e223d;
+      --tower-mid: #132c4d;
+      --tower-main: #0c213d;
+      --tower-glass: #163761;
+      --tower-line: rgba(147, 197, 253, 0.16);
+      --tower-win: rgba(186, 230, 253, 0.42);
+      --tower-win-warm: rgba(251, 191, 36, 0.78);
+      --lift-frame: #1e293b;
+      --lift-door: #142236;
+      --lift-seam: #0a121f;
+      --lift-screen: #050b14;
+      --lift-led: #fb923c;
+      --lift-led-sub: #7dd3fc;
+      --topbar-bg: rgba(12, 24, 42, 0.88);
       --danger: #fda4af;
       --danger-bg: #3b151e;
       --danger-border: #881337;
@@ -92,23 +114,22 @@
     body {
       min-height: 100vh;
       min-height: 100dvh;
-      background-image:
-        radial-gradient(ellipse 85% 42% at 50% 0%, var(--bg-sun), transparent 72%),
-        radial-gradient(ellipse 88% 68% at 50% 54%, var(--bg-rug), transparent 74%),
-        radial-gradient(circle at 50% 50%, transparent 56%, var(--bg-edge) 100%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='48' viewBox='0 0 144 48'%3E%3Crect width='144' height='24' fill='%23e8d2b4'/%3E%3Crect y='24' width='144' height='24' fill='%23dfc5a2'/%3E%3Crect x='72' y='0' width='72' height='24' fill='%23e3caaa'/%3E%3Crect x='36' y='24' width='72' height='24' fill='%23e6ceaf'/%3E%3Crect y='22' width='144' height='2' fill='%23c4a680'/%3E%3Crect y='46' width='144' height='2' fill='%23c4a680'/%3E%3Crect x='0' y='0' width='2' height='24' fill='%23c4a680'/%3E%3Crect x='72' y='0' width='2' height='24' fill='%23c4a680'/%3E%3Crect x='36' y='24' width='2' height='24' fill='%23c4a680'/%3E%3Crect x='108' y='24' width='2' height='24' fill='%23c4a680'/%3E%3C/svg%3E");
-      background-size: 100% 100%, 100% 100%, 100% 100%, 144px 48px;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 100%);
       background-attachment: fixed;
     }
 
-    [data-theme="dark"] body {
-      background-image:
-        radial-gradient(ellipse 85% 42% at 50% 0%, var(--bg-sun), transparent 72%),
-        radial-gradient(ellipse 88% 68% at 50% 54%, var(--bg-rug), transparent 74%),
-        radial-gradient(circle at 50% 50%, transparent 56%, var(--bg-edge) 100%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='48' viewBox='0 0 144 48'%3E%3Crect width='144' height='24' fill='%232f251c'/%3E%3Crect y='24' width='144' height='24' fill='%23281f17'/%3E%3Crect x='72' y='0' width='72' height='24' fill='%232b2119'/%3E%3Crect x='36' y='24' width='72' height='24' fill='%2333281f'/%3E%3Crect y='22' width='144' height='2' fill='%231b140e'/%3E%3Crect y='46' width='144' height='2' fill='%231b140e'/%3E%3Crect x='0' y='0' width='2' height='24' fill='%231b140e'/%3E%3Crect x='72' y='0' width='2' height='24' fill='%231b140e'/%3E%3Crect x='36' y='24' width='2' height='24' fill='%231b140e'/%3E%3Crect x='108' y='24' width='2' height='24' fill='%231b140e'/%3E%3C/svg%3E");
-      background-size: 100% 100%, 100% 100%, 100% 100%, 144px 48px;
-      background-attachment: fixed;
+    .brilian-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .brilian-scene svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     button,
@@ -120,6 +141,8 @@
     }
 
     .page {
+      position: relative;
+      z-index: 1;
       max-width: 1040px;
       margin: 0 auto;
       padding-top: max(16px, env(safe-area-inset-top, 0px));
@@ -771,6 +794,40 @@
   </style>
 </head>
 <body>
+  <!-- Architectural Background: Menara BRILiaN BRI & Elevator Lt. 37 -->
+  <div class="brilian-scene" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <g fill="var(--tower-far)">
+        <rect x="0" y="540" width="90" height="360" />
+        <rect x="240" y="480" width="110" height="420" />
+        <rect x="370" y="560" width="95" height="340" />
+        <rect x="490" y="510" width="130" height="390" />
+        <rect x="650" y="585" width="120" height="315" />
+        <rect x="810" y="525" width="105" height="375" />
+        <rect x="945" y="470" width="115" height="430" />
+        <rect x="1320" y="520" width="120" height="380" />
+      </g>
+      <g>
+        <polygon points="56,148 242,108 242,900 56,900" fill="var(--tower-main)" />
+        <polygon points="154,127 242,108 242,900 154,900" fill="var(--tower-glass)" />
+        <polygon points="56,148 242,108 242,120 56,160" fill="var(--accent-warm)" />
+        <rect x="74" y="168" width="146" height="34" rx="4" fill="var(--lift-screen)" opacity="0.88" />
+        <text x="147" y="191" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="16" font-weight="800" letter-spacing="2">MENARA BRILiaN</text>
+        <rect x="60" y="242" width="178" height="36" fill="var(--tower-win-warm)" opacity="0.55" />
+      </g>
+      <g transform="translate(1110, 190)">
+        <rect x="0" y="0" width="256" height="710" rx="10" fill="var(--lift-frame)" stroke="var(--lift-seam)" stroke-width="2" />
+        <rect x="34" y="24" width="188" height="70" rx="8" fill="var(--lift-screen)" stroke="var(--lift-seam)" stroke-width="2" />
+        <polygon points="62,67 74,47 86,67" fill="var(--lift-led)" />
+        <text x="154" y="68" text-anchor="middle" fill="var(--lift-led)" font-family="ui-monospace, Consolas, monospace" font-size="30" font-weight="800" letter-spacing="2">LT. 37</text>
+        <text x="128" y="86" text-anchor="middle" fill="var(--lift-led-sub)" font-family="system-ui, sans-serif" font-size="9" font-weight="600" letter-spacing="1.5">MENARA BRILiaN</text>
+        <rect x="22" y="114" width="104" height="596" fill="var(--lift-door)" stroke="var(--lift-seam)" stroke-width="1.5" />
+        <rect x="130" y="114" width="104" height="596" fill="var(--lift-door)" stroke="var(--lift-seam)" stroke-width="1.5" />
+        <line x1="128" y1="114" x2="128" y2="710" stroke="var(--lift-seam)" stroke-width="3" />
+      </g>
+    </svg>
+  </div>
+
   <main class="page">
     <header class="top-bar">
       <div class="brand">
