@@ -38,14 +38,37 @@ alter table public.potloki_categories enable row level security;
 alter table public.potloki_assignments enable row level security;
 
 -- Akses Data API untuk anon dan authenticated
-grant select on public.potloki_categories to anon, authenticated;
-grant select, insert on public.potloki_assignments to anon, authenticated;
+grant select, insert, update, delete on public.potloki_categories to anon, authenticated;
+grant select, insert, delete on public.potloki_assignments to anon, authenticated;
 
 -- Policy baca kategori
 drop policy if exists "potloki_categories_select" on public.potloki_categories;
 create policy "potloki_categories_select"
   on public.potloki_categories
   for select
+  to anon, authenticated
+  using (true);
+
+-- Policy kelola kategori (untuk halaman admin)
+drop policy if exists "potloki_categories_insert" on public.potloki_categories;
+create policy "potloki_categories_insert"
+  on public.potloki_categories
+  for insert
+  to anon, authenticated
+  with check (char_length(trim(name)) between 1 and 40 and quota >= 0);
+
+drop policy if exists "potloki_categories_update" on public.potloki_categories;
+create policy "potloki_categories_update"
+  on public.potloki_categories
+  for update
+  to anon, authenticated
+  using (true)
+  with check (char_length(trim(name)) between 1 and 40 and quota >= 0);
+
+drop policy if exists "potloki_categories_delete" on public.potloki_categories;
+create policy "potloki_categories_delete"
+  on public.potloki_categories
+  for delete
   to anon, authenticated
   using (true);
 
@@ -67,6 +90,14 @@ create policy "potloki_assignments_insert"
     char_length(trim(device_id)) >= 6
     and char_length(trim(name)) between 1 and 40
   );
+
+-- Policy hapus hasil spin (untuk halaman admin)
+drop policy if exists "potloki_assignments_delete" on public.potloki_assignments;
+create policy "potloki_assignments_delete"
+  on public.potloki_assignments
+  for delete
+  to anon, authenticated
+  using (true);
 
 -- Trigger validasi kuota & nomor urut (SECURITY INVOKER)
 create or replace function public.potloki_check_quota()
