@@ -666,6 +666,65 @@
       word-break: break-all;
     }
 
+    /* Admin Login Gate */
+    .login-shell {
+      max-width: 400px;
+      margin: 48px auto 16px;
+    }
+
+    .login-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px 20px;
+      box-shadow: 0 4px 20px rgba(28, 25, 23, 0.07);
+    }
+
+    [data-theme="dark"] .login-card {
+      box-shadow: 0 4px 22px rgba(0, 0, 0, 0.32);
+    }
+
+    .login-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.375rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .login-desc {
+      margin: 0 0 18px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .form-field {
+      margin-bottom: 14px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .form-field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       button,
       .btn-link,
@@ -683,13 +742,14 @@
         <span class="brand-sub">Admin</span>
       </div>
       <div class="top-actions">
-        <button id="refreshBtn" type="button" title="Muat ulang data dari Supabase">
+        <button id="refreshBtn" type="button" class="hidden" title="Muat ulang data dari Supabase">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
             <path d="M21 3v6h-6"></path>
           </svg>
           <span>Muat Ulang</span>
         </button>
+        <button id="logoutBtn" type="button" class="hidden" title="Keluar dari halaman admin">Keluar</button>
         <button id="themeToggleBtn" type="button" class="btn-icon" aria-pressed="false" aria-label="Ganti ke mode gelap" title="Mode gelap">
           <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -709,6 +769,26 @@
       </div>
     </header>
 
+    <section id="loginSection" class="login-shell" aria-label="Login Admin POTLOKI">
+      <div class="login-card">
+        <h2>Masuk Admin</h2>
+        <p class="login-desc">Masukkan username dan password untuk membuka dashboard admin.</p>
+        <div id="loginError" class="banner is-error hidden" role="alert"></div>
+        <form id="loginForm" novalidate>
+          <div class="form-field">
+            <label for="loginUsername">Username</label>
+            <input id="loginUsername" type="text" autocomplete="username" placeholder="Username" required />
+          </div>
+          <div class="form-field">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" required />
+          </div>
+          <button type="submit" class="btn-primary btn-full">Masuk</button>
+        </form>
+      </div>
+    </section>
+
+    <div id="adminApp" class="hidden">
     <div id="statusBanner" class="banner hidden" role="status" aria-live="polite"></div>
 
     <section class="kpi-grid" aria-label="Ringkasan acara">
@@ -827,11 +907,11 @@
         <div class="info-row">
           <div class="info-meta">
             <div class="info-label">Halaman Peserta (User)</div>
-            <div id="userUrlText" class="info-value"></div>
+            <div id="userUrlText" class="info-value">https://potloki.vercel.app/</div>
           </div>
           <div class="btn-group">
-            <button type="button" class="btn-sm copy-btn" id="copyUserUrlBtn">Salin</button>
-            <a href="index.html" class="btn-link btn-sm" target="_blank" rel="noopener noreferrer">Buka</a>
+            <button type="button" class="btn-sm copy-btn" data-copy="https://potloki.vercel.app/">Salin</button>
+            <a href="https://potloki.vercel.app/" class="btn-link btn-sm" target="_blank" rel="noopener noreferrer">Buka</a>
           </div>
         </div>
 
@@ -849,20 +929,24 @@
         <div class="info-row">
           <div class="info-meta">
             <div class="info-label">Story Animasi</div>
-            <div class="info-value">story.html</div>
+            <div class="info-value">https://potloki.vercel.app/story.html</div>
           </div>
-          <a href="story.html" class="btn-link btn-sm" target="_blank" rel="noopener noreferrer">Buka</a>
+          <a href="https://potloki.vercel.app/story.html" class="btn-link btn-sm" target="_blank" rel="noopener noreferrer">Buka</a>
         </div>
 
         <div class="info-row">
           <div class="info-meta">
             <div class="info-label">Spinwheel Manual (Cadangan Host)</div>
-            <div class="info-value">manual-wheel.html</div>
+            <div class="info-value">https://potloki-cadangan.vercel.app/</div>
           </div>
-          <a href="manual-wheel.html" class="btn-link btn-sm" target="_blank" rel="noopener noreferrer">Buka</a>
+          <div class="btn-group">
+            <button type="button" class="btn-sm copy-btn" data-copy="https://potloki-cadangan.vercel.app/">Salin</button>
+            <a href="https://potloki-cadangan.vercel.app/" class="btn-link btn-sm" target="_blank" rel="noopener noreferrer">Buka</a>
+          </div>
         </div>
       </div>
     </section>
+    </div>
   </main>
 
   <script>
@@ -870,6 +954,9 @@
       const SUPABASE_URL = "https://bpyamvvupkqffbymnnfx.supabase.co";
       const SUPABASE_KEY = "sb_publishable_cw28tOZ-eqxxshtNtYjnjg_Re67RX-r";
       const WA_GROUP_URL = "https://chat.whatsapp.com/JqzoZV9VKrI6oLyZdTA6cz?s=cl&p=i&iam=2";
+      const ADMIN_USER = "admin";
+      const ADMIN_PASS = "admin";
+      const STORAGE_AUTH_KEY = "potloki-admin-auth";
       const STORAGE_THEME_KEY = "potluck-spinwheel-theme";
 
       const SB_HEADERS = {
@@ -887,6 +974,13 @@
       const themeIconMoon = document.getElementById("themeIconMoon");
       const themeIconSun = document.getElementById("themeIconSun");
       const refreshBtn = document.getElementById("refreshBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const loginSection = document.getElementById("loginSection");
+      const loginForm = document.getElementById("loginForm");
+      const loginUsername = document.getElementById("loginUsername");
+      const loginPassword = document.getElementById("loginPassword");
+      const loginError = document.getElementById("loginError");
+      const adminApp = document.getElementById("adminApp");
       const statusBanner = document.getElementById("statusBanner");
 
       const kpiTotal = document.getElementById("kpiTotal");
@@ -923,7 +1017,6 @@
       const saveCategoriesBtn = document.getElementById("saveCategoriesBtn");
 
       const userUrlText = document.getElementById("userUrlText");
-      const copyUserUrlBtn = document.getElementById("copyUserUrlBtn");
 
       function showBanner(msg, type) {
         statusBanner.textContent = msg;
@@ -1505,20 +1598,47 @@
 
       saveCategoriesBtn.addEventListener("click", saveCategoriesToSupabase);
 
-      const userPageUrl = new URL("index.html", window.location.href).href;
-      userUrlText.textContent = userPageUrl;
-      copyUserUrlBtn.addEventListener("click", function () {
-        copyText(userPageUrl, "Link halaman peserta berhasil disalin.");
-      });
-
       document.querySelectorAll(".copy-btn[data-copy]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           copyText(btn.getAttribute("data-copy"), "Berhasil disalin.");
         });
       });
 
+      function setAuthenticated(isAuthed) {
+        loginSection.classList.toggle("hidden", isAuthed);
+        adminApp.classList.toggle("hidden", !isAuthed);
+        refreshBtn.classList.toggle("hidden", !isAuthed);
+        logoutBtn.classList.toggle("hidden", !isAuthed);
+        if (isAuthed) {
+          loadData(false);
+        }
+      }
+
+      loginForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const u = loginUsername.value.trim();
+        const p = loginPassword.value;
+        if (u === ADMIN_USER && p === ADMIN_PASS) {
+          loginError.classList.add("hidden");
+          try { sessionStorage.setItem(STORAGE_AUTH_KEY, "1"); } catch (err) {}
+          loginPassword.value = "";
+          setAuthenticated(true);
+        } else {
+          loginError.textContent = "Username atau password salah.";
+          loginError.classList.remove("hidden");
+          loginPassword.focus();
+        }
+      });
+
+      logoutBtn.addEventListener("click", function () {
+        try { sessionStorage.removeItem(STORAGE_AUTH_KEY); } catch (err) {}
+        setAuthenticated(false);
+      });
+
       initTheme();
-      loadData(false);
+      let isAuthed = false;
+      try { isAuthed = sessionStorage.getItem(STORAGE_AUTH_KEY) === "1"; } catch (err) {}
+      setAuthenticated(isAuthed);
     })();
   </script>
 </body>
