@@ -245,18 +245,40 @@
       width: 12px;
       height: 12px;
       display: block;
-      animation: liftArrowUp 1.8s ease-in-out infinite;
     }
 
-    @keyframes liftArrowUp {
-      0%, 100% {
-        transform: translateY(1px);
-        opacity: 0.72;
-      }
-      50% {
-        transform: translateY(-2px);
-        opacity: 1;
-      }
+    a[href],
+    button:not(:disabled),
+    select:not(:disabled),
+    label[for],
+    input[type="checkbox"]:not(:disabled) {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+    }
+
+    .site-footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .modal-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .modal-top-row .modal-meta {
+      margin: 0;
+      text-align: left;
     }
 
     @media (min-width: 640px) {
@@ -1455,7 +1477,7 @@
           </svg>
           <span>Zoom Out</span>
         </button>
-        <iframe id="storyFrame" title="Story Animasi POTLOKI" allowfullscreen></iframe>
+        <iframe id="storyFrame" title="Story Animasi POTLOKI" width="960" height="310" allowfullscreen></iframe>
       </div>
 
       <div class="gate-footer">
@@ -1476,7 +1498,7 @@
 
       <div class="wheel-layout">
         <div class="wheel-wrap">
-          <canvas id="wheelCanvas" aria-label="Roda undian kategori makanan POTLOKI"></canvas>
+          <canvas id="wheelCanvas" width="380" height="380" aria-label="Roda undian kategori makanan POTLOKI"></canvas>
           <svg class="pointer" viewBox="0 0 20 20" aria-hidden="true">
             <polygon id="pointerShape" points="0,10 18,2 18,18" />
           </svg>
@@ -1495,7 +1517,8 @@
           </div>
 
           <div id="postSpinActions" class="btn-row hidden">
-            <button id="viewUsersBtn" type="button" class="btn-grow">Lihat Peserta yang Sudah Spin</button>
+            <button id="downloadMyCardSpinBtn" type="button" class="btn-grow">Simpan Kartu (PNG)</button>
+            <button id="viewUsersBtn" type="button" class="btn-grow">Lihat Peserta</button>
             <button id="finishFromSpinBtn" type="button" class="btn-primary btn-grow">Selesai</button>
           </div>
         </div>
@@ -1532,6 +1555,7 @@
       </div>
     </section>
 
+    <footer class="site-footer">POTLOKI, Menara BRILiaN Lt. 37 Jakarta</footer>
   </main>
 
   <canvas id="confettiCanvas" aria-hidden="true"></canvas>
@@ -1706,13 +1730,22 @@
   <!-- ALREADY DONE / ACCESS LOCKED MODAL (RETURNING USER) -->
   <div id="alreadyDoneModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="alreadyDoneTitle">
     <div class="modal-card">
+      <div class="modal-top-row">
+        <p class="modal-meta">Akses terkunci (1x per perangkat)</p>
+        <button id="downloadMyCardLockedBtn" type="button" class="btn-icon" aria-label="Simpan kartu hasil spin sebagai gambar PNG" title="Simpan kartu hasil spin (PNG)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+      </div>
       <div class="lock-icon-wrap" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
         </svg>
       </div>
-      <p class="modal-meta">AKSES TERKUNCI (1X PER PERANGKAT)</p>
       <h2 id="alreadyDoneTitle" class="modal-title">Kamu Sudah Melakukan Spinwheel</h2>
       <p id="alreadyDoneDesc" class="modal-desc">Perangkat ini sudah tercatat mengikuti undian POTLOKI dan tidak dapat mengakses spinwheel lagi.</p>
       <div class="modal-pill">
@@ -1730,7 +1763,16 @@
   <!-- WINNER MODAL -->
   <div id="winnerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winnerNameTitle">
     <div class="modal-card">
-      <p id="winnerMeta" class="modal-meta"></p>
+      <div class="modal-top-row">
+        <p id="winnerMeta" class="modal-meta"></p>
+        <button id="downloadMyCardWinnerBtn" type="button" class="btn-icon" aria-label="Simpan kartu hasil spin sebagai gambar PNG" title="Simpan kartu hasil spin (PNG)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </button>
+      </div>
       <h2 id="winnerNameTitle" class="modal-title"></h2>
       <div class="modal-pill">
         <span id="winnerSwatch" class="swatch" style="width: 14px; height: 14px;"></span>
@@ -1747,7 +1789,7 @@
   <!-- WHATSAPP GROUP MODAL -->
   <div id="waGroupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="waModalTitle">
     <div class="modal-card">
-      <p class="modal-meta">POTLOKI - POTLUCK WITH LOKI</p>
+      <p class="modal-meta">Potluck With Loki</p>
       <h2 id="waModalTitle" class="modal-title">Gabung Grup WhatsApp</h2>
       <p class="modal-desc">Klik Lanjutkan untuk membuka grup WhatsApp di tab baru, atau Salin untuk menyalin link grupnya.</p>
       <div id="waLinkDisplay" class="wa-link-box"></div>
@@ -1844,6 +1886,9 @@
       const postSpinActions = document.getElementById("postSpinActions");
       const spinBtn = document.getElementById("spinBtn");
       const viewUsersBtn = document.getElementById("viewUsersBtn");
+      const downloadMyCardSpinBtn = document.getElementById("downloadMyCardSpinBtn");
+      const downloadMyCardWinnerBtn = document.getElementById("downloadMyCardWinnerBtn");
+      const downloadMyCardLockedBtn = document.getElementById("downloadMyCardLockedBtn");
       const finishFromSpinBtn = document.getElementById("finishFromSpinBtn");
 
       const stepParticipants = document.getElementById("stepParticipants");
@@ -2076,8 +2121,13 @@
         }
       }
 
+      let lastSyncError = false;
+      let isInitialSyncing = true;
+
       async function syncStateFromServer() {
         if (isAdminPreview) {
+          isInitialSyncing = false;
+          lastSyncError = false;
           if (!appState) await initAdminPreviewState();
           updateEntryDeviceLockUI();
           return;
@@ -2089,9 +2139,12 @@
           appState = await fetchStateFromSupabase();
           saveLocalFallbackState(appState);
           synced = true;
+          lastSyncError = false;
         } catch (err) {
           synced = false;
+          lastSyncError = true;
         }
+        isInitialSyncing = false;
 
         if (!synced) {
           try {
@@ -2967,12 +3020,124 @@
             try { URL.revokeObjectURL(lastPosterUrl); } catch (e) {}
           }
           lastPosterUrl = URL.createObjectURL(blob);
-          await shareOrDownloadPosterBlob(blob, lastPosterUrl);
+          await shareOrDownloadImageBlob(blob, lastPosterUrl, "POTLOKI-Syarat-dan-Rundown.png", "POTLOKI - Syarat & Rundown Acara");
         }, "image/png");
       }
 
-      async function shareOrDownloadPosterBlob(blob, blobUrl) {
-        const fileName = "POTLOKI-Syarat-dan-Rundown.png";
+      function downloadMyResultCardAsPng() {
+        if (!myRecord) return;
+        const rec = myRecord;
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080;
+        canvas.height = 1350;
+        const c = canvas.getContext("2d");
+        if (!c) return;
+
+        const bgGrad = c.createLinearGradient(0, 0, 0, canvas.height);
+        bgGrad.addColorStop(0, "#0b192c");
+        bgGrad.addColorStop(0.28, "#132c4d");
+        bgGrad.addColorStop(0.28, "#f4f8fc");
+        bgGrad.addColorStop(1, "#e6eff8");
+        c.fillStyle = bgGrad;
+        c.fillRect(0, 0, canvas.width, canvas.height);
+
+        c.fillStyle = "#f37021";
+        c.fillRect(0, 0, canvas.width, 14);
+
+        c.fillStyle = "#fb923c";
+        c.font = "800 26px ui-monospace, Consolas, monospace";
+        c.fillText("MENARA BRILiaN BRI JAKARTA  |  LT. 37", 72, 92);
+
+        c.fillStyle = "#ffffff";
+        c.font = "800 62px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText("POTLOKI", 72, 170);
+
+        c.fillStyle = "#cbd5e1";
+        c.font = "600 28px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText("Kartu Bagian Potluck & Tukar Kado", 72, 220);
+
+        // White Card
+        c.fillStyle = "#ffffff";
+        c.beginPath();
+        c.roundRect(56, 286, 968, 996, 24);
+        c.fill();
+        c.strokeStyle = "#cbd5e1";
+        c.lineWidth = 2;
+        c.stroke();
+
+        // Participant Name & Category Badge
+        c.fillStyle = "#64748b";
+        c.font = "600 24px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText("Nama Peserta", 96, 356);
+
+        c.fillStyle = "#0f172a";
+        c.font = "800 52px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText(String(rec.name || "-").slice(0, 26), 96, 420);
+
+        const catCol = rec.categoryColor || "#00529b";
+        c.fillStyle = "#f1f5f9";
+        c.beginPath();
+        c.roundRect(96, 456, 888, 108, 16);
+        c.fill();
+        c.strokeStyle = catCol;
+        c.lineWidth = 3;
+        c.stroke();
+
+        c.fillStyle = catCol;
+        c.beginPath();
+        c.roundRect(126, 488, 44, 44, 10);
+        c.fill();
+
+        c.fillStyle = "#0f172a";
+        c.font = "800 36px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText("Bagian: " + String(rec.categoryName || "-"), 192, 522);
+
+        if (rec.spunAt) {
+          c.fillStyle = "#64748b";
+          c.font = "500 22px ui-monospace, Consolas, monospace";
+          c.fillText("Waktu spin: " + rec.spunAt, 96, 604);
+        }
+
+        // Reminders
+        let y = 668;
+        c.fillStyle = "#00529b";
+        c.font = "800 30px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText("Pengingat Penting Hari-H", 96, y);
+        y += 44;
+
+        const notes = [
+          "1. Menu potluck minimal Rp50.000 (porsi sharing 6 sampai 8 orang, tidak dapat ditukar).",
+          "2. Kado tukar kado minimal Rp35.000 dan wajib berupa barang yang BERMANFAAT.",
+          "3. Bungkus kado memakai kertas kopi atau sampul buku cokelat, kumpulkan sebelum 12.45.",
+          "4. Rundown: 12.45 Mulai | 13.10 Makan Tengah | 14.30 Tukar Kado | 15.00 Buka Kado | 15.30 Foto."
+        ];
+
+        c.font = "500 24px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        notes.forEach(function (n, idx) {
+          if (idx === 1) {
+            c.fillStyle = "#c2410c";
+            c.font = "700 24px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+            y = drawWrappedCanvasText(c, n, 96, y, 888, 36);
+            c.font = "500 24px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+          } else {
+            c.fillStyle = "#1e293b";
+            y = drawWrappedCanvasText(c, n, 96, y, 888, 36);
+          }
+          y += 18;
+        });
+
+        const safeName = String(rec.name || "peserta").replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "") || "peserta";
+        canvas.toBlob(async function (blob) {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          await shareOrDownloadImageBlob(blob, url, "POTLOKI-Kartu-" + safeName + ".png", "Kartu Bagian POTLOKI - " + rec.name);
+          setTimeout(function () {
+            try { URL.revokeObjectURL(url); } catch (e) {}
+          }, 15000);
+        }, "image/png");
+      }
+
+      async function shareOrDownloadImageBlob(blob, blobUrl, fileName, shareTitle) {
         const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
 
         // 1) Mobile native Share Sheet (iOS Safari & Android Chrome: 1-tap Save Image)
@@ -2982,7 +3147,7 @@
             if (!navigator.canShare || navigator.canShare({ files: [file] })) {
               await navigator.share({
                 files: [file],
-                title: "POTLOKI - Syarat & Rundown Acara"
+                title: shareTitle
               });
               return;
             }
@@ -3022,7 +3187,11 @@
           td.style.textAlign = "center";
           td.style.padding = "24px 12px";
           td.style.color = "var(--text-muted)";
-          td.textContent = "Belum ada peserta yang melakukan spin.";
+          td.textContent = isInitialSyncing
+            ? "Sedang memuat daftar peserta dari server..."
+            : (lastSyncError
+                ? "Koneksi ke server terputus. Menampilkan data tersimpan di perangkat; periksa internet lalu muat ulang halaman."
+                : "Belum ada peserta yang memutar spinwheel. Putar roda terlebih dahulu agar namamu tercatat di sini.");
           tr.appendChild(td);
           participantsBody.appendChild(tr);
           return;
@@ -3289,6 +3458,9 @@
       });
 
       viewUsersBtn.addEventListener("click", function () { showStep("participants"); });
+      if (downloadMyCardSpinBtn) downloadMyCardSpinBtn.addEventListener("click", downloadMyResultCardAsPng);
+      if (downloadMyCardWinnerBtn) downloadMyCardWinnerBtn.addEventListener("click", downloadMyResultCardAsPng);
+      if (downloadMyCardLockedBtn) downloadMyCardLockedBtn.addEventListener("click", downloadMyResultCardAsPng);
       finishFromSpinBtn.addEventListener("click", openWaModal);
 
       modalViewUsersBtn.addEventListener("click", function () {
@@ -3329,6 +3501,25 @@
 
       themeToggleBtn.addEventListener("click", toggleTheme);
       window.addEventListener("resize", drawWheel);
+
+      // Background auto-refresh (every 8s when tab visible) so participants list & quotas stay live without manual refresh
+      async function backgroundPollState() {
+        if (isAdminPreview || isSpinning || document.visibilityState !== "visible") return;
+        await syncStateFromServer();
+        if (!stepParticipants.classList.contains("hidden")) {
+          renderParticipantsTable();
+        } else if (!stepSpin.classList.contains("hidden") && !isSpinning) {
+          renderSpinUI();
+          drawWheel();
+        }
+      }
+
+      setInterval(backgroundPollState, 8000);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+          backgroundPollState();
+        }
+      });
 
       // Init
       initTheme();

@@ -911,6 +911,72 @@
       width: 100%;
     }
 
+    a[href],
+    button:not(:disabled),
+    select:not(:disabled),
+    label[for],
+    input[type="checkbox"]:not(:disabled) {
+      cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+    }
+
+    .site-footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .check-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button.status-toggle {
+      min-height: 36px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    button.status-toggle[aria-pressed="true"],
+    button.status-toggle[aria-pressed="true"]:hover:not(:disabled) {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .gift-filter-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8125rem;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .gift-filter-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+
     /* Custom Delete Confirmation Modal */
     .modal-backdrop {
       position: fixed;
@@ -920,9 +986,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background-color: rgba(15, 23, 42, 0.58);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background-color: rgba(15, 23, 42, 0.62);
     }
 
     .modal-card {
@@ -1148,13 +1212,14 @@
         <div id="kpiRemaining" class="kpi-value">0</div>
       </div>
       <div class="kpi-item">
-        <div class="kpi-label">Kategori</div>
-        <div id="kpiCategories" class="kpi-value">0</div>
+        <div class="kpi-label">Kado Terkumpul</div>
+        <div id="kpiCategories" class="kpi-value">0 / 0</div>
       </div>
     </section>
 
     <nav class="tabs" role="tablist" aria-label="Menu admin">
-      <button id="tabBtnPeserta" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="tabPeserta">Peserta</button>
+      <button id="tabBtnPeserta" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="tabPeserta">Peserta & Checklist</button>
+      <button id="tabBtnTukarKado" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabTukarKado">Tukar Kado (14.30)</button>
       <button id="tabBtnPengaturan" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabPengaturan">Pengaturan Kategori</button>
       <button id="tabBtnInfo" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabInfo">Info & Link</button>
     </nav>
@@ -1189,13 +1254,52 @@
               <th>No</th>
               <th>Nama</th>
               <th>Kategori</th>
+              <th>Status Hari-H</th>
               <th>Waktu Spin</th>
               <th>Device ID</th>
               <th>Aksi</th>
             </tr>
           </thead>
           <tbody id="participantsBody">
-            <tr><td colspan="6" class="empty-cell">Memuat data peserta...</td></tr>
+            <tr><td colspan="7" class="empty-cell">Sedang memuat data peserta dari Supabase...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: TUKAR KADO (14.30) -->
+    <section id="tabTukarKado" class="panel hidden" role="tabpanel" aria-labelledby="tabBtnTukarKado">
+      <div class="panel-head">
+        <div>
+          <h2>Pengacak Pasangan Tukar Kado (14.30)</h2>
+          <p id="giftSummarySub" class="panel-sub">Setiap peserta dijamin memberi ke 1 orang lain dan tidak akan mendapat kadonya sendiri.</p>
+        </div>
+        <div class="btn-group">
+          <button id="copyGiftWaBtn" type="button" class="btn-sm">Salin Teks WA</button>
+          <button id="resetGiftPairsBtn" type="button" class="btn-sm btn-danger">Reset Pasangan</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="gift-filter-label" for="giftOnlyCollectedCheck">
+          <input id="giftOnlyCollectedCheck" type="checkbox" />
+          <span>Hanya ikutkan peserta yang kadonya sudah dicentang terkumpul</span>
+        </label>
+        <button id="shuffleGiftBtn" type="button" class="btn-primary">Acak Pasangan Tukar Kado</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Pemberi Kado</th>
+              <th>Memberikan Kado Kepada</th>
+              <th>Status Kado</th>
+            </tr>
+          </thead>
+          <tbody id="giftPairsBody">
+            <tr><td colspan="4" class="empty-cell">Belum ada pasangan tukar kado. Tekan Acak Pasangan Tukar Kado bila minimal 2 peserta sudah terdaftar.</td></tr>
           </tbody>
         </table>
       </div>
@@ -1301,6 +1405,8 @@
       </div>
     </section>
     </div>
+
+    <footer class="site-footer">POTLOKI Admin, Menara BRILiaN Lt. 37 Jakarta</footer>
   </main>
 
   <!-- CUSTOM DELETE CONFIRMATION MODAL -->
@@ -1376,11 +1482,13 @@
 
       const tabButtons = [
         document.getElementById("tabBtnPeserta"),
+        document.getElementById("tabBtnTukarKado"),
         document.getElementById("tabBtnPengaturan"),
         document.getElementById("tabBtnInfo")
       ];
       const tabPanels = [
         document.getElementById("tabPeserta"),
+        document.getElementById("tabTukarKado"),
         document.getElementById("tabPengaturan"),
         document.getElementById("tabInfo")
       ];
@@ -1393,6 +1501,14 @@
       const participantsBody = document.getElementById("participantsBody");
       const copyWaBtn = document.getElementById("copyWaBtn");
       const exportCsvBtn = document.getElementById("exportCsvBtn");
+
+      const giftSummarySub = document.getElementById("giftSummarySub");
+      const giftOnlyCollectedCheck = document.getElementById("giftOnlyCollectedCheck");
+      const shuffleGiftBtn = document.getElementById("shuffleGiftBtn");
+      const copyGiftWaBtn = document.getElementById("copyGiftWaBtn");
+      const resetGiftPairsBtn = document.getElementById("resetGiftPairsBtn");
+      const giftPairsBody = document.getElementById("giftPairsBody");
+      let activeTabIndex = 0;
 
       const categoryEditorList = document.getElementById("categoryEditorList");
       const addCategoryForm = document.getElementById("addCategoryForm");
@@ -1457,6 +1573,7 @@
       }
 
       function selectTab(index) {
+        activeTabIndex = index;
         tabButtons.forEach(function (btn, i) {
           btn.setAttribute("aria-selected", i === index ? "true" : "false");
         });
@@ -1492,7 +1609,7 @@
               headers: SB_HEADERS,
               cache: "no-store"
             }),
-            fetch(SUPABASE_URL + "/rest/v1/potloki_assignments?select=id,turn_number,device_id,name,category_id,category_name,category_color,spun_at,created_at&order=turn_number.asc", {
+            fetch(SUPABASE_URL + "/rest/v1/potloki_assignments?select=id,turn_number,device_id,name,category_id,category_name,category_color,spun_at,gift_collected,food_arrived,gift_recipient,created_at&order=turn_number.asc", {
               headers: SB_HEADERS,
               cache: "no-store"
             })
@@ -1515,8 +1632,10 @@
             };
           });
 
-          renderAll();
-          lastUpdatedText.textContent = "Terakhir dimuat dari Supabase pukul " + formatTimeNow() + ".";
+          renderAll(true);
+          const giftCount = assignments.filter(function (a) { return Boolean(a.gift_collected); }).length;
+          const foodCount = assignments.filter(function (a) { return Boolean(a.food_arrived); }).length;
+          lastUpdatedText.textContent = "Update otomatis aktif (" + formatTimeNow() + "). Kado terkumpul: " + giftCount + "/" + assignments.length + ", Menu hadir: " + foodCount + "/" + assignments.length + ".";
           if (showFeedback) {
             showBanner("Data terbaru berhasil dimuat dari Supabase.", "success");
             setTimeout(hideBanner, 2500);
@@ -1529,22 +1648,26 @@
         }
       }
 
-      function renderAll() {
+      function renderAll(resetEditor) {
         renderKpis();
         renderQuotaGrid();
         renderFilterOptions();
         renderParticipantsTable();
-        renderCategoryEditor();
+        renderGiftExchangeTable();
+        if (resetEditor !== false) {
+          renderCategoryEditor();
+        }
       }
 
       function renderKpis() {
         const total = categories.reduce(function (sum, c) { return sum + (Number(c.quota) || 0); }, 0);
         const filled = assignments.length;
         const remaining = Math.max(0, total - filled);
+        const giftDone = assignments.filter(function (a) { return Boolean(a.gift_collected); }).length;
         kpiTotal.textContent = String(total);
         kpiFilled.textContent = String(filled);
         kpiRemaining.textContent = String(remaining);
-        kpiCategories.textContent = String(categories.length);
+        kpiCategories.textContent = giftDone + " / " + filled;
       }
 
       function renderQuotaGrid() {
@@ -1639,6 +1762,36 @@
         badge.appendChild(document.createTextNode(entry.category_name));
         tdCat.appendChild(badge);
 
+        const tdChecklist = document.createElement("td");
+        const pills = document.createElement("div");
+        pills.className = "check-pills";
+
+        const giftBtn = document.createElement("button");
+        giftBtn.type = "button";
+        giftBtn.className = "status-toggle";
+        const isGift = Boolean(entry.gift_collected);
+        giftBtn.setAttribute("aria-pressed", isGift ? "true" : "false");
+        giftBtn.textContent = isGift ? "Kado: Sudah" : "Kado: Belum";
+        giftBtn.title = "Klik untuk ubah status pengumpulan kado " + entry.name;
+        giftBtn.addEventListener("click", function () {
+          toggleParticipantCheck(entry, "gift_collected", giftBtn);
+        });
+
+        const foodBtn = document.createElement("button");
+        foodBtn.type = "button";
+        foodBtn.className = "status-toggle";
+        const isFood = Boolean(entry.food_arrived);
+        foodBtn.setAttribute("aria-pressed", isFood ? "true" : "false");
+        foodBtn.textContent = isFood ? "Menu: Hadir" : "Menu: Belum";
+        foodBtn.title = "Klik untuk ubah status kehadiran menu " + entry.name;
+        foodBtn.addEventListener("click", function () {
+          toggleParticipantCheck(entry, "food_arrived", foodBtn);
+        });
+
+        pills.appendChild(giftBtn);
+        pills.appendChild(foodBtn);
+        tdChecklist.appendChild(pills);
+
         const tdTime = document.createElement("td");
         tdTime.className = "mono";
         tdTime.textContent = entry.spun_at || "-";
@@ -1661,10 +1814,38 @@
         tr.appendChild(tdNo);
         tr.appendChild(tdName);
         tr.appendChild(tdCat);
+        tr.appendChild(tdChecklist);
         tr.appendChild(tdTime);
         tr.appendChild(tdDev);
         tr.appendChild(tdAction);
         return tr;
+      }
+
+      async function toggleParticipantCheck(entry, field, btn) {
+        const nextVal = !Boolean(entry[field]);
+        btn.disabled = true;
+        try {
+          const payload = {};
+          payload[field] = nextVal;
+          const res = await fetch(SUPABASE_URL + "/rest/v1/potloki_assignments?id=eq." + encodeURIComponent(entry.id), {
+            method: "PATCH",
+            headers: SB_HEADERS,
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            throw new Error("Status " + res.status);
+          }
+          entry[field] = nextVal;
+          renderKpis();
+          renderParticipantsTable();
+          renderGiftExchangeTable();
+          const giftCount = assignments.filter(function (a) { return Boolean(a.gift_collected); }).length;
+          const foodCount = assignments.filter(function (a) { return Boolean(a.food_arrived); }).length;
+          lastUpdatedText.textContent = "Tersimpan pukul " + formatTimeNow() + ". Kado terkumpul: " + giftCount + "/" + assignments.length + ", Menu hadir: " + foodCount + "/" + assignments.length + ".";
+        } catch (err) {
+          showBanner("Gagal menyimpan status checklist: " + err.message, "error");
+          btn.disabled = false;
+        }
       }
 
       function renderParticipantsTable() {
@@ -1674,11 +1855,11 @@
         if (filtered.length === 0) {
           const tr = document.createElement("tr");
           const td = document.createElement("td");
-          td.colSpan = 6;
+          td.colSpan = 7;
           td.className = "empty-cell";
           td.textContent = assignments.length === 0
-            ? "Belum ada peserta yang memutar spinwheel."
-            : "Tidak ada peserta yang cocok dengan filter.";
+            ? "Belum ada peserta yang memutar spinwheel. Bagikan link halaman user dan PIN 012321 ke tim."
+            : "Tidak ada peserta yang cocok dengan kata kunci atau filter kategori.";
           tr.appendChild(td);
           participantsBody.appendChild(tr);
           return;
@@ -1717,7 +1898,7 @@
           const gRow = document.createElement("tr");
           gRow.className = "group-row";
           const gTd = document.createElement("td");
-          gTd.colSpan = 6;
+          gTd.colSpan = 7;
           const badge = document.createElement("span");
           badge.className = "cat-badge";
           const dot = document.createElement("span");
@@ -2051,13 +2232,153 @@
         }
       }
 
+      function renderGiftExchangeTable() {
+        if (!giftPairsBody) return;
+        giftPairsBody.innerHTML = "";
+
+        const paired = assignments.filter(function (a) { return Boolean(a.gift_recipient); });
+        const eligibleCount = giftOnlyCollectedCheck && giftOnlyCollectedCheck.checked
+          ? assignments.filter(function (a) { return Boolean(a.gift_collected); }).length
+          : assignments.length;
+
+        if (giftSummarySub) {
+          giftSummarySub.textContent = "Peserta siap diundi: " + eligibleCount + " orang. Setiap peserta dijamin tidak mendapat kadonya sendiri.";
+        }
+
+        if (paired.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 4;
+          td.className = "empty-cell";
+          td.textContent = eligibleCount < 2
+            ? "Minimal 2 peserta diperlukan untuk mengacak tukar kado. Tunggu peserta melakukan spin atau matikan filter kado terkumpul."
+            : "Belum ada pasangan tukar kado yang disimpan. Klik Acak Pasangan Tukar Kado untuk mengundi.";
+          tr.appendChild(td);
+          giftPairsBody.appendChild(tr);
+          return;
+        }
+
+        paired.forEach(function (entry, idx) {
+          const tr = document.createElement("tr");
+
+          const tdNo = document.createElement("td");
+          tdNo.className = "mono";
+          tdNo.textContent = String(idx + 1);
+
+          const tdGiver = document.createElement("td");
+          tdGiver.style.fontWeight = "600";
+          tdGiver.textContent = entry.name;
+
+          const tdReceiver = document.createElement("td");
+          tdReceiver.style.fontWeight = "700";
+          tdReceiver.style.color = "var(--accent)";
+          tdReceiver.textContent = entry.gift_recipient;
+
+          const tdGiftStatus = document.createElement("td");
+          tdGiftStatus.textContent = entry.gift_collected ? "Kado terkumpul" : "Belum kumpul";
+          tdGiftStatus.style.color = entry.gift_collected ? "var(--success-text)" : "var(--text-muted)";
+
+          tr.appendChild(tdNo);
+          tr.appendChild(tdGiver);
+          tr.appendChild(tdReceiver);
+          tr.appendChild(tdGiftStatus);
+          giftPairsBody.appendChild(tr);
+        });
+      }
+
+      async function shuffleAndSaveGiftExchange() {
+        const onlyCollected = Boolean(giftOnlyCollectedCheck && giftOnlyCollectedCheck.checked);
+        const pool = onlyCollected
+          ? assignments.filter(function (a) { return Boolean(a.gift_collected); })
+          : assignments.slice();
+
+        if (pool.length < 2) {
+          showBanner("Minimal 2 peserta diperlukan untuk mengacak pasangan tukar kado.", "warning");
+          return;
+        }
+
+        // Sattolo single-cycle algorithm: guaranteed 100% derangement (no self-pairing, single connected cycle)
+        const order = pool.slice();
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * i); // strictly 0 <= j < i
+          const tmp = order[i];
+          order[i] = order[j];
+          order[j] = tmp;
+        }
+
+        const recipientById = new Map();
+        for (let i = 0; i < order.length; i++) {
+          const giver = order[i];
+          const receiver = order[(i + 1) % order.length];
+          recipientById.set(giver.id, receiver.name);
+        }
+
+        shuffleGiftBtn.disabled = true;
+        try {
+          await Promise.all(assignments.map(function (a) {
+            const nextRecipient = recipientById.has(a.id) ? recipientById.get(a.id) : null;
+            return fetch(SUPABASE_URL + "/rest/v1/potloki_assignments?id=eq." + encodeURIComponent(a.id), {
+              method: "PATCH",
+              headers: SB_HEADERS,
+              body: JSON.stringify({ gift_recipient: nextRecipient })
+            }).then(function (r) {
+              if (!r.ok) throw new Error("Status " + r.status);
+              a.gift_recipient = nextRecipient;
+            });
+          }));
+          renderGiftExchangeTable();
+          showBanner("Pasangan tukar kado untuk " + order.length + " peserta berhasil diacak dan disimpan.", "success");
+        } catch (err) {
+          showBanner("Gagal menyimpan pasangan tukar kado: " + err.message, "error");
+        } finally {
+          shuffleGiftBtn.disabled = false;
+        }
+      }
+
+      async function resetGiftExchangePairs() {
+        const paired = assignments.filter(function (a) { return Boolean(a.gift_recipient); });
+        if (paired.length === 0) return;
+        resetGiftPairsBtn.disabled = true;
+        try {
+          await Promise.all(paired.map(function (a) {
+            return fetch(SUPABASE_URL + "/rest/v1/potloki_assignments?id=eq." + encodeURIComponent(a.id), {
+              method: "PATCH",
+              headers: SB_HEADERS,
+              body: JSON.stringify({ gift_recipient: null })
+            }).then(function (r) {
+              if (!r.ok) throw new Error("Status " + r.status);
+              a.gift_recipient = null;
+            });
+          }));
+          renderGiftExchangeTable();
+          showBanner("Pasangan tukar kado berhasil direset.", "success");
+        } catch (err) {
+          showBanner("Gagal mereset pasangan tukar kado: " + err.message, "error");
+        } finally {
+          resetGiftPairsBtn.disabled = false;
+        }
+      }
+
+      function buildGiftWaText() {
+        const paired = assignments.filter(function (a) { return Boolean(a.gift_recipient); });
+        if (paired.length === 0) return "Belum ada pasangan tukar kado POTLOKI.";
+        const lines = ["Daftar Pasangan Tukar Kado POTLOKI (14.30)", "Menara BRILiaN Lt. 37", ""];
+        paired.forEach(function (a, i) {
+          lines.push((i + 1) + ". " + a.name + " -> " + a.gift_recipient);
+        });
+        return lines.join("\n");
+      }
+
       function exportCsv() {
-        const header = ["No", "Nama", "Kategori", "Waktu Spin", "Device ID"];
+        const header = ["No", "Nama", "Kategori", "Kado Terkumpul", "Menu Hadir", "Memberi Kado Ke", "Waktu Spin", "Device ID"];
         const rows = assignments.map(function (a) {
           return [
             a.turn_number,
             '"' + String(a.name || "").replace(/"/g, '""') + '"',
             '"' + String(a.category_name || "").replace(/"/g, '""') + '"',
+            '"' + (a.gift_collected ? "Sudah" : "Belum") + '"',
+            '"' + (a.food_arrived ? "Hadir" : "Belum") + '"',
+            '"' + String(a.gift_recipient || "-").replace(/"/g, '""') + '"',
             '"' + String(a.spun_at || "").replace(/"/g, '""') + '"',
             '"' + String(a.device_id || "").replace(/"/g, '""') + '"'
           ].join(",");
@@ -2094,6 +2415,21 @@
         copyText(buildWaText(), "Rekap WhatsApp berhasil disalin.");
       });
       exportCsvBtn.addEventListener("click", exportCsv);
+
+      if (giftOnlyCollectedCheck) {
+        giftOnlyCollectedCheck.addEventListener("change", renderGiftExchangeTable);
+      }
+      if (shuffleGiftBtn) {
+        shuffleGiftBtn.addEventListener("click", shuffleAndSaveGiftExchange);
+      }
+      if (resetGiftPairsBtn) {
+        resetGiftPairsBtn.addEventListener("click", resetGiftExchangePairs);
+      }
+      if (copyGiftWaBtn) {
+        copyGiftWaBtn.addEventListener("click", function () {
+          copyText(buildGiftWaText(), "Daftar tukar kado berhasil disalin.");
+        });
+      }
 
       addCategoryForm.addEventListener("submit", function (e) {
         e.preventDefault();
@@ -2155,6 +2491,32 @@
       logoutBtn.addEventListener("click", function () {
         try { sessionStorage.removeItem(STORAGE_AUTH_KEY); } catch (err) {}
         setAuthenticated(false);
+      });
+
+      // Silent background auto-refresh every 8s when authenticated, tab visible, and not editing category settings (tab index 2)
+      async function pollAssignmentsInBackground() {
+        if (adminApp.classList.contains("hidden") || document.visibilityState !== "visible" || activeTabIndex === 2) {
+          return;
+        }
+        try {
+          const asgRes = await fetch(SUPABASE_URL + "/rest/v1/potloki_assignments?select=id,turn_number,device_id,name,category_id,category_name,category_color,spun_at,gift_collected,food_arrived,gift_recipient,created_at&order=turn_number.asc", {
+            headers: SB_HEADERS,
+            cache: "no-store"
+          });
+          if (!asgRes.ok) return;
+          assignments = await asgRes.json();
+          renderAll(false);
+          const giftCount = assignments.filter(function (a) { return Boolean(a.gift_collected); }).length;
+          const foodCount = assignments.filter(function (a) { return Boolean(a.food_arrived); }).length;
+          lastUpdatedText.textContent = "Update otomatis aktif (" + formatTimeNow() + "). Kado terkumpul: " + giftCount + "/" + assignments.length + ", Menu hadir: " + foodCount + "/" + assignments.length + ".";
+        } catch (err) {}
+      }
+
+      setInterval(pollAssignmentsInBackground, 8000);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+          pollAssignmentsInBackground();
+        }
       });
 
       initTheme();

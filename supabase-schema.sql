@@ -17,8 +17,19 @@ create table if not exists public.potloki_assignments (
   category_name text not null,
   category_color text not null,
   spun_at text not null,
+  gift_collected boolean not null default false,
+  food_arrived boolean not null default false,
+  gift_recipient text,
   created_at timestamptz not null default now()
 );
+
+alter table public.potloki_assignments
+  add column if not exists gift_collected boolean not null default false,
+  add column if not exists food_arrived boolean not null default false,
+  add column if not exists gift_recipient text;
+
+create index if not exists idx_potloki_assignments_category_id
+  on public.potloki_assignments (category_id);
 
 -- Seed 5 kategori default untuk 19 orang (3 + 8 + 3 + 3 + 2 = 19)
 insert into public.potloki_categories (id, name, quota, color, sort_order) values
@@ -40,6 +51,7 @@ alter table public.potloki_assignments enable row level security;
 -- Akses Data API untuk anon dan authenticated
 grant select, insert, update, delete on public.potloki_categories to anon, authenticated;
 grant select, insert, delete on public.potloki_assignments to anon, authenticated;
+grant update (gift_collected, food_arrived, gift_recipient) on public.potloki_assignments to anon, authenticated;
 
 -- Policy baca kategori
 drop policy if exists "potloki_categories_select" on public.potloki_categories;
@@ -90,6 +102,15 @@ create policy "potloki_assignments_insert"
     char_length(trim(device_id)) >= 6
     and char_length(trim(name)) between 1 and 40
   );
+
+-- Policy update checklist hari-H & pasangan tukar kado (untuk halaman admin)
+drop policy if exists "potloki_assignments_update" on public.potloki_assignments;
+create policy "potloki_assignments_update"
+  on public.potloki_assignments
+  for update
+  to anon, authenticated
+  using (true)
+  with check (true);
 
 -- Policy hapus hasil spin (untuk halaman admin)
 drop policy if exists "potloki_assignments_delete" on public.potloki_assignments;
