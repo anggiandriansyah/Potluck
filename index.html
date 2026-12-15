@@ -1035,6 +1035,56 @@
       color: var(--text-muted);
     }
 
+    .terms-highlight {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--accent-warm);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .potluck-icons-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 14px;
+    }
+
+    @media (min-width: 520px) {
+      .potluck-icons-strip {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    .potluck-icon-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 4px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .potluck-icon-chip svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      flex: 0 0 auto;
+    }
+
+    .potluck-icon-chip span {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
     .rundown-list {
       list-style: none;
       margin: 0 0 10px;
@@ -1416,7 +1466,64 @@
       <!-- PAGE 1: SYARAT & KETENTUAN -->
       <div id="termsPage1">
         <h2 id="termsModalTitle" class="terms-title">Syarat & Ketentuan POTLOKI</h2>
-        <p class="terms-sub">Baca ketentuan berikut sebelum memutar spinwheel.</p>
+        <p class="terms-sub">Baca seluruh ketentuan berikut sebelum memutar spinwheel.</p>
+
+        <div class="potluck-icons-strip" aria-label="Kategori menu dan tukar kado">
+          <div class="potluck-icon-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12h16a8 8 0 0 1-16 0z"></path>
+              <path d="M7 12a5 5 0 0 1 10 0"></path>
+              <path d="M9 19h6"></path>
+            </svg>
+            <span>Carbs</span>
+          </div>
+          <div class="potluck-icon-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+              <path d="M7 2v20"></path>
+              <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3"></path>
+              <path d="M21 15v7"></path>
+            </svg>
+            <span>Main Course</span>
+          </div>
+          <div class="potluck-icon-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="9" cy="10" r="1" fill="currentColor"></circle>
+              <circle cx="14.5" cy="9.5" r="1" fill="currentColor"></circle>
+              <circle cx="15" cy="14.5" r="1" fill="currentColor"></circle>
+              <circle cx="9.5" cy="15" r="1" fill="currentColor"></circle>
+            </svg>
+            <span>Snacks / Finger Food</span>
+          </div>
+          <div class="potluck-icon-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 11h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8z"></path>
+              <path d="M4 11l8-6 8 6"></path>
+              <path d="M4 15h16"></path>
+              <circle cx="12" cy="5" r="1.5" fill="currentColor"></circle>
+            </svg>
+            <span>Dessert</span>
+          </div>
+          <div class="potluck-icon-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 7h12l-1.5 13a2 2 0 0 1-2 1.8H9.5a2 2 0 0 1-2-1.8L6 7z"></path>
+              <path d="M12 7l2-5h3"></path>
+              <rect x="9.5" y="11" width="3" height="3" rx="0.5"></rect>
+              <rect x="12.5" y="14.5" width="3" height="3" rx="0.5"></rect>
+            </svg>
+            <span>Drinks & Ice</span>
+          </div>
+          <div class="potluck-icon-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="8" width="18" height="4" rx="1"></rect>
+              <path d="M12 8v13"></path>
+              <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path>
+              <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"></path>
+            </svg>
+            <span>Gift</span>
+          </div>
+        </div>
 
         <ol class="terms-list">
           <li>
@@ -1449,6 +1556,27 @@
           </li>
           <li>
             <span class="terms-num">5</span>
+            <div>
+              <span class="terms-item-title">Menu potluck minimal Rp50.000</span>
+              <span class="terms-item-desc">Menu makanan atau minuman yang dibawa minimal seharga Rp50.000.</span>
+            </div>
+          </li>
+          <li>
+            <span class="terms-num">6</span>
+            <div>
+              <span class="terms-item-title">Tukar kado minimal Rp35.000</span>
+              <span class="terms-item-desc">Kado minimal seharga Rp35.000 dan wajib berupa barang yang <span class="terms-highlight">bermanfaat</span>.</span>
+            </div>
+          </li>
+          <li>
+            <span class="terms-num">7</span>
+            <div>
+              <span class="terms-item-title">Bungkus dan pengumpulan kado</span>
+              <span class="terms-item-desc">Kado dibungkus dengan kertas kopi atau sampul buku cokelat, dan wajib dikumpulkan sebelum acara dimulai.</span>
+            </div>
+          </li>
+          <li>
+            <span class="terms-num">8</span>
             <div>
               <span class="terms-item-title">Wajib bergabung ke grup WhatsApp</span>
               <span class="terms-item-desc">Setelah selesai memutar spinwheel, peserta wajib masuk ke grup WhatsApp POTLOKI untuk koordinasi acara.</span>
@@ -1495,7 +1623,7 @@
         <span id="winnerSwatch" class="swatch" style="width: 14px; height: 14px;"></span>
         <span id="winnerCategoryText"></span>
       </div>
-      <p class="modal-desc">Minimal Rp35.000, porsi sharing 6 sampai 8 orang. Hasil sudah tersimpan untuk perangkat ini.</p>
+      <p class="modal-desc">Menu minimal Rp50.000, porsi sharing 6 sampai 8 orang. Hasil sudah tersimpan untuk perangkat ini.</p>
       <div class="btn-row">
         <button id="modalViewUsersBtn" type="button" class="btn-grow">Lihat Peserta</button>
         <button id="modalFinishBtn" type="button" class="btn-primary btn-grow">Selesai</button>
@@ -2461,7 +2589,7 @@
         if (descEl) {
           descEl.textContent = isAdminPreview
             ? "Mode Simulasi Admin: hasil ini tidak disimpan ke database peserta."
-            : "Minimal Rp35.000, porsi sharing 6 sampai 8 orang. Hasil sudah tersimpan untuk perangkat ini.";
+            : "Menu minimal Rp50.000, porsi sharing 6 sampai 8 orang. Hasil sudah tersimpan untuk perangkat ini.";
         }
         winnerModal.classList.remove("hidden");
         launchConfetti(record.categoryColor);
@@ -2529,15 +2657,15 @@
       function downloadTermsAsPng() {
         const canvas = document.createElement("canvas");
         canvas.width = 1080;
-        canvas.height = 1380;
+        canvas.height = 1720;
         const c = canvas.getContext("2d");
         if (!c) return;
 
         // Background
         const bgGrad = c.createLinearGradient(0, 0, 0, canvas.height);
         bgGrad.addColorStop(0, "#0b192c");
-        bgGrad.addColorStop(0.24, "#132c4d");
-        bgGrad.addColorStop(0.24, "#f4f8fc");
+        bgGrad.addColorStop(0.18, "#132c4d");
+        bgGrad.addColorStop(0.18, "#f4f8fc");
         bgGrad.addColorStop(1, "#e6eff8");
         c.fillStyle = bgGrad;
         c.fillRect(0, 0, canvas.width, canvas.height);
@@ -2549,62 +2677,97 @@
         // Header text
         c.fillStyle = "#fb923c";
         c.font = "800 26px ui-monospace, Consolas, monospace";
-        c.fillText("MENARA BRILiaN BRI JAKARTA  |  LT. 37", 72, 92);
+        c.fillText("MENARA BRILiaN BRI JAKARTA  |  LT. 37", 72, 90);
 
         c.fillStyle = "#ffffff";
-        c.font = "800 62px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
-        c.fillText("POTLOKI", 72, 172);
+        c.font = "800 60px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText("POTLOKI", 72, 166);
 
         c.fillStyle = "#cbd5e1";
-        c.font = "600 28px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
-        c.fillText("Potluck With Loki - Syarat, Ketentuan & Rundown Acara", 72, 224);
+        c.font = "600 26px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.fillText("Potluck With Loki - Syarat, Ketentuan & Rundown Acara", 72, 214);
 
         // White Card Container
         c.fillStyle = "#ffffff";
         c.beginPath();
-        c.roundRect(56, 286, 968, 1020, 24);
+        c.roundRect(56, 266, 968, 1390, 24);
         c.fill();
         c.strokeStyle = "#cbd5e1";
         c.lineWidth = 2;
         c.stroke();
 
+        // Category pills strip at top of card
+        const pillLabels = ["Carbs", "Main Course", "Snacks", "Dessert", "Drinks & Ice", "Gift"];
+        let px = 96;
+        const py = 304;
+        const pw = 140;
+        pillLabels.forEach(function (lbl) {
+          c.fillStyle = "#eef4fb";
+          c.beginPath();
+          c.roundRect(px, py, pw, 44, 8);
+          c.fill();
+          c.strokeStyle = "#cbd5e1";
+          c.lineWidth = 1.5;
+          c.stroke();
+          c.fillStyle = "#00529b";
+          c.font = "700 18px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+          c.textAlign = "center";
+          c.fillText(lbl, px + pw / 2, py + 28);
+          px += pw + 10;
+        });
+        c.textAlign = "left";
+
         // Section 1: Syarat & Ketentuan
-        let y = 356;
+        let y = 408;
         c.fillStyle = "#00529b";
-        c.font = "800 34px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.font = "800 32px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
         c.fillText("Syarat & Ketentuan", 96, y);
-        y += 42;
+        y += 40;
 
         const rules = [
           "1. Tidak dapat diwakilkan: putaran spinwheel wajib dilakukan langsung oleh peserta bersangkutan.",
           "2. Hanya berlaku 1 kali: setiap peserta dan perangkat hanya mendapat 1 kesempatan memutar.",
           "3. Jujur dan tanpa kecurangan: proses undian berjalan adil tanpa manipulasi dalam bentuk apa pun.",
           "4. Hasil bersifat final: kategori makanan yang sudah didapat tidak dapat ditukar dengan peserta lain.",
-          "5. Wajib gabung grup WhatsApp: setelah spinwheel, peserta wajib masuk ke grup POTLOKI."
+          "5. Menu potluck minimal Rp50.000: menu makanan atau minuman yang dibawa minimal seharga Rp50.000.",
+          "6. Tukar kado minimal Rp35.000: wajib berupa barang yang BERMANFAAT.",
+          "7. Bungkus & kumpul kado: dibungkus kertas kopi atau sampul buku cokelat, dikumpulkan sebelum acara dimulai.",
+          "8. Wajib gabung grup WhatsApp: setelah spinwheel, peserta wajib masuk ke grup POTLOKI."
         ];
 
-        c.fillStyle = "#1e293b";
-        c.font = "500 24px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
-        rules.forEach(function (r) {
-          y = drawWrappedCanvasText(c, r, 96, y, 888, 34);
+        c.font = "500 22px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        rules.forEach(function (r, idx) {
+          if (idx === 5) {
+            c.fillStyle = "#fff7ed";
+            c.beginPath();
+            c.roundRect(88, y - 24, 904, 42, 8);
+            c.fill();
+            c.fillStyle = "#c2410c";
+            c.font = "700 22px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+            y = drawWrappedCanvasText(c, r, 96, y + 4, 888, 32);
+            c.font = "500 22px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+          } else {
+            c.fillStyle = "#1e293b";
+            y = drawWrappedCanvasText(c, r, 96, y, 888, 30);
+          }
           y += 14;
         });
 
         // Divider
-        y += 12;
+        y += 10;
         c.strokeStyle = "#e2e8f0";
         c.lineWidth = 2;
         c.beginPath();
         c.moveTo(96, y);
         c.lineTo(984, y);
         c.stroke();
-        y += 56;
+        y += 52;
 
         // Section 2: Rundown Acara
         c.fillStyle = "#00529b";
-        c.font = "800 34px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.font = "800 32px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
         c.fillText("Rundown Acara", 96, y);
-        y += 44;
+        y += 42;
 
         const schedule = [
           ["12.45", "Mulai POTLOKI"],
@@ -2617,22 +2780,22 @@
         schedule.forEach(function (row) {
           c.fillStyle = "#f1f5f9";
           c.beginPath();
-          c.roundRect(96, y - 32, 888, 52, 10);
+          c.roundRect(96, y - 30, 888, 50, 10);
           c.fill();
 
           c.fillStyle = "#00529b";
-          c.font = "800 26px ui-monospace, Consolas, monospace";
+          c.font = "800 25px ui-monospace, Consolas, monospace";
           c.fillText(row[0], 118, y + 3);
 
           c.fillStyle = "#0f172a";
-          c.font = "600 26px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+          c.font = "600 25px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
           c.fillText(row[1], 246, y + 3);
-          y += 66;
+          y += 64;
         });
 
-        y += 10;
+        y += 8;
         c.fillStyle = "#64748b";
-        c.font = "italic 22px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+        c.font = "italic 21px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
         c.fillText("*Waktu dapat menyesuaikan dengan situasi dan kondisi di lokasi.", 96, y);
 
         const dataUrl = canvas.toDataURL("image/png");
