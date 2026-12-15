@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Story Animasi Potluck dan Tukar Kado (19 Orang)</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --border: #dcd5c9;
+      --border-subtle: #eae4da;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --accent: #c2410c;
+      --accent-fg: #ffffff;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #141210;
+      --surface: #1e1b18;
+      --surface-alt: #27231f;
+      --border: #3d3730;
+      --border-subtle: #2f2a24;
+      --text: #f5f2ec;
+      --text-muted: #c2bab0;
+      --accent: #fb923c;
+      --accent-fg: #141210;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+    }
+
+    @media (min-width: 640px) {
+      .page {
+        padding: 26px 24px 44px;
+      }
+    }
+
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .header-text {
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.25;
+      overflow-wrap: break-word;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button,
+    .link-btn {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 150ms ease, opacity 150ms ease, transform 120ms ease;
+    }
+
+    button:hover:not(:disabled),
+    .link-btn:hover {
+      background-color: var(--surface-alt);
+    }
+
+    button:active:not(:disabled),
+    .link-btn:active {
+      transform: scale(0.98);
+    }
+
+    button:focus-visible,
+    .link-btn:focus-visible,
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .stage-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: 0 2px 12px rgba(28, 25, 23, 0.06);
+    }
+
+    @media (min-width: 640px) {
+      .stage-panel {
+        padding: 18px;
+      }
+    }
+
+    [data-theme="dark"] .stage-panel {
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background-color: #2b2118;
+      cursor: pointer;
+    }
+
+    #storyCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Unified Video Transport & Scrubber Bar */
+    .player-bar {
+      margin-top: 12px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface-alt);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      padding: 0;
+      border-color: var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .icon-btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .icon-btn-primary:hover:not(:disabled) {
+      background-color: var(--accent);
+      opacity: 0.9;
+    }
+
+    .scrubber-wrap {
+      flex: 1 1 180px;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 4px;
+    }
+
+    #timelineScrubber {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .time-readout {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      align-items: center;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .speed-chip {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 10px;
+      border: none;
+      border-right: 1px solid var(--border-subtle);
+      border-radius: 0;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      background-color: transparent;
+      color: var(--text-muted);
+    }
+
+    .speed-chip:last-child {
+      border-right: none;
+    }
+
+    .speed-chip[aria-pressed="true"] {
+      background-color: var(--accent);
+      color: var(--accent-fg);
+    }
+
+    .dialogue-box {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-alt);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dialogue-text {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--text);
+      flex: 1 1 260px;
+    }
+
+    .dialogue-clock {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .is-embedded .site-header {
+      display: none;
+    }
+
+    .is-embedded .page {
+      max-width: none;
+      padding: 0;
+    }
+
+    .is-embedded .stage-panel {
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      background-color: transparent;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button,
+      .link-btn {
+        transition: none;
+      }
+      button:active:not(:disabled),
+      .link-btn:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="site-header">
+      <div class="header-text">
+        <h1>Story Animasi Potluck dan Tukar Kado</h1>
+        <p class="subtitle">19 anggota tim berkumpul makan siang di meja tengah kantor lalu lanjut tukar kado.</p>
+      </div>
+      <div class="header-actions">
+        <a class="link-btn" href="index.html">Kembali ke Spinwheel</a>
+        <button id="themeToggleBtn" type="button" aria-pressed="false">Mode Gelap</button>
+      </div>
+    </header>
+
+    <section class="stage-panel" aria-label="Pemutar animasi story potluck 19 orang">
+      <div id="canvasFrame" class="canvas-frame" title="Klik layar untuk putar atau jeda">
+        <canvas id="storyCanvas" width="960" height="540" aria-label="Animasi pixel 19 anggota tim kantor makan siang potluck dan tukar kado"></canvas>
+      </div>
+
+      <!-- Unified Player Bar: Play/Pause, Repeat, Scrubber, Time, Speed 1x/1.5x/2x -->
+      <div class="player-bar" role="region" aria-label="Kontrol durasi dan pemutar video animasi">
+        <button id="playPauseBtn" type="button" class="icon-btn icon-btn-primary" aria-label="Jeda">
+          <svg id="playIcon" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" style="display: none;">
+            <polygon points="5,3 17,10 5,17" />
+          </svg>
+          <svg id="pauseIcon" width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <rect x="4" y="3" width="4.5" height="14" rx="1" />
+            <rect x="11.5" y="3" width="4.5" height="14" rx="1" />
+          </svg>
+        </button>
+
+        <button id="replayBtn" type="button" class="icon-btn" aria-label="Ulangi dari awal">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 10a6 6 0 1 0 1.8-4.3" />
+            <polyline points="4 2.5 4 6.2 7.7 6.2" />
+          </svg>
+        </button>
+
+        <div class="scrubber-wrap">
+          <input id="timelineScrubber" type="range" min="0" max="48" step="0.05" value="0" aria-label="Geser durasi animasi" />
+        </div>
+
+        <span id="timeReadout" class="time-readout">00:00 / 00:48</span>
+
+        <button id="soundToggleBtn" type="button" class="icon-btn" aria-label="Matikan suara" aria-pressed="true" title="Aktifkan atau matikan musik dan efek suara">
+          <svg id="soundOnIcon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="3,7.5 7,7.5 11.5,4 11.5,16 7,12.5 3,12.5" fill="currentColor" />
+            <path d="M14.5 7a4.2 4.2 0 0 1 0 6" />
+            <path d="M16.8 4.8a7.2 7.2 0 0 1 0 10.4" />
+          </svg>
+          <svg id="soundOffIcon" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;">
+            <polygon points="3,7.5 7,7.5 11.5,4 11.5,16 7,12.5 3,12.5" fill="currentColor" />
+            <line x1="14" y1="7" x2="18" y2="13" />
+            <line x1="18" y1="7" x2="14" y2="13" />
+          </svg>
+        </button>
+
+        <div class="speed-group" role="group" aria-label="Kecepatan putar">
+          <button type="button" class="speed-chip" data-speed="1" aria-pressed="true">1x</button>
+          <button type="button" class="speed-chip" data-speed="1.5" aria-pressed="false">1.5x</button>
+          <button type="button" class="speed-chip" data-speed="2" aria-pressed="false">2x</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_THEME_KEY = "potluck-spinwheel-theme";
+      const STORAGE_STORY_SOUND_KEY = "potluck-story-sound";
+
+      // 960x540 canvas rendered on a 3px pixel-art grid (virtual 320x180 pixel blocks, razor sharp labels)
+      const CW = 960;
+      const CH = 540;
+      const PX = 3;
+      const TOTAL_DURATION = 48;
+
+      // Exact 19 team members (13 male, 6 female), interleaved nicely around the banquet table
+      const TEAM_ROSTER = [
+        { name: "Deni", gender: "M", dish: "lauk" },
+        { name: "Janah", gender: "F", dish: "karbo", hijab: true },
+        { name: "Alvin", gender: "M", dish: "camilan" },
+        { name: "Gege", gender: "M", dish: "lauk" },
+        { name: "Mei", gender: "F", dish: "dessert", hijab: false },
+        { name: "Fajar", gender: "M", dish: "minum" },
+        { name: "Midy", gender: "M", dish: "lauk" },
+        { name: "Enja", gender: "F", dish: "camilan", hijab: false },
+        { name: "Agus", gender: "M", dish: "karbo" },
+        { name: "Kenai", gender: "M", dish: "lauk" },
+        { name: "Veny", gender: "F", dish: "dessert", hijab: false },
+        { name: "Fauzi", gender: "M", dish: "lauk" },
+        { name: "Rizco", gender: "M", dish: "camilan" },
+        { name: "Tanjung", gender: "F", dish: "karbo", hijab: true },
+        { name: "Adiet", gender: "M", dish: "lauk" },
+        { name: "Ariadi", gender: "M", dish: "minum" },
+        { name: "Resti", gender: "F", dish: "dessert", hijab: true },
+        { name: "Angga", gender: "M", dish: "lauk" },
+        { name: "Arfan", gender: "M", dish: "camilan" }
+      ];
+
+      // 19 seats around the large center table (virtual 320x180 coords: table x=58..262, y=78..108)
+      const SEATS = [
+        // Top side of table: 8 seats
+        { x: 70, y: 71 }, { x: 95, y: 71 }, { x: 120, y: 71 }, { x: 145, y: 71 },
+        { x: 170, y: 71 }, { x: 195, y: 71 }, { x: 220, y: 71 }, { x: 245, y: 71 },
+        // Bottom side of table: 8 seats
+        { x: 70, y: 120 }, { x: 95, y: 120 }, { x: 120, y: 120 }, { x: 145, y: 120 },
+        { x: 170, y: 120 }, { x: 195, y: 120 }, { x: 220, y: 120 }, { x: 245, y: 120 },
+        // Left side: 2 seats
+        { x: 46, y: 86 }, { x: 46, y: 106 },
+        // Right side: 1 seat
+        { x: 274, y: 96 }
+      ];
+
+      // 19 dish positions on the table surface (virtual coords)
+      const DISH_SPOTS = [
+        { x: 70, y: 84 }, { x: 95, y: 84 }, { x: 120, y: 84 }, { x: 145, y: 84 },
+        { x: 170, y: 84 }, { x: 195, y: 84 }, { x: 220, y: 84 }, { x: 245, y: 84 },
+        { x: 70, y: 101 }, { x: 95, y: 101 }, { x: 120, y: 101 }, { x: 145, y: 101 },
+        { x: 170, y: 101 }, { x: 195, y: 101 }, { x: 220, y: 101 }, { x: 245, y: 101 },
+        { x: 61, y: 88 }, { x: 61, y: 98 },
+        { x: 256, y: 93 }
+      ];
+
+      // 19 staggered photo spots (10 back row behind table, 9 front row in front of table)
+      const PHOTO_SPOTS = [
+        // Back row (10)
+        { x: 64, y: 69 }, { x: 86, y: 67 }, { x: 108, y: 69 }, { x: 130, y: 67 }, { x: 152, y: 69 },
+        { x: 174, y: 67 }, { x: 196, y: 69 }, { x: 218, y: 67 }, { x: 240, y: 69 }, { x: 260, y: 67 },
+        // Front row (9)
+        { x: 74, y: 123 }, { x: 96, y: 127 }, { x: 118, y: 123 }, { x: 140, y: 127 }, { x: 162, y: 123 },
+        { x: 184, y: 127 }, { x: 206, y: 123 }, { x: 228, y: 127 }, { x: 250, y: 123 }
+      ];
+
+      const MALE_SHIRTS = ["#1d4ed8", "#0f766e", "#c2410c", "#334155", "#047857", "#b45309", "#4338ca", "#7c2d12", "#1e40af", "#15803d", "#9a3412", "#374151", "#0369a1"];
+      const FEMALE_TOPS = ["#be123c", "#a21caf", "#db2777", "#0d9488", "#d97706", "#e11d48"];
+      const FEMALE_SKIRTS = ["#4c1d95", "#1e293b", "#831843", "#134e4a", "#78350f", "#312e81"];
+      const HIJAB_COLORS = ["#f59e0b", "#0d9488", "#fda4af", "#c084fc"];
+      const HAIRS = ["#241811", "#3d271a", "#181512", "#593820", "#2f1e12", "#473020"];
+      const SKINS = ["#f2c5a0", "#e3af86", "#f6d2b4", "#cfa07a"];
+      const GIFT_PALETTE = [
+        { box: "#c2410c", rib: "#fde68a" },
+        { box: "#0f766e", rib: "#fef3c7" },
+        { box: "#be123c", rib: "#fbcfe8" },
+        { box: "#2563eb", rib: "#fef08a" },
+        { box: "#b45309", rib: "#ffffff" },
+        { box: "#7c3aed", rib: "#fde68a" }
+      ];
+      const DISH_COLORS = {
+        karbo: "#0f766e",
+        lauk: "#c2410c",
+        camilan: "#b45309",
+        dessert: "#be123c",
+        minum: "#2563eb"
+      };
+      const CHAT_WORDS = ["Enak!", "Mantap!", "Nambah!", "Ludes!", "Segar!", "Nikmat!"];
+
+      const canvas = document.getElementById("storyCanvas");
+      const canvasFrame = document.getElementById("canvasFrame");
+      const ctx = canvas.getContext("2d");
+
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const playIcon = document.getElementById("playIcon");
+      const pauseIcon = document.getElementById("pauseIcon");
+      const replayBtn = document.getElementById("replayBtn");
+      const timelineScrubber = document.getElementById("timelineScrubber");
+      const timeReadout = document.getElementById("timeReadout");
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      const soundOnIcon = document.getElementById("soundOnIcon");
+      const soundOffIcon = document.getElementById("soundOffIcon");
+      const speedChips = Array.prototype.slice.call(document.querySelectorAll(".speed-chip"));
+
+      let isDark = false;
+      let elapsed = 0;
+      let maxWatched = 0;
+      let hasNotifiedEnd = false;
+      const isEmbedded = new URLSearchParams(window.location.search).get("embed") === "1";
+      let isPlaying = true;
+      let isScrubbing = false;
+      let speedMultiplier = 1;
+      let lastFrame = performance.now();
+
+      // Web Audio cozy Harvest Moon BGM + activity SFX engine
+      let soundEnabled = true;
+      let audioCtx = null;
+      let bgmAccumulator = 0;
+      let bgmStep = 0;
+      let footstepAccumulator = 0;
+      let eatAccumulator = 0;
+      let lastBubbleSlot = -1;
+
+      const BGM_MELODY = [
+        523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33,
+        523.25, 587.33, 659.25, 783.99, 659.25, 0, 587.33, 0,
+        523.25, 659.25, 783.99, 880.0, 1046.5, 880.0, 783.99, 659.25,
+        587.33, 659.25, 587.33, 493.88, 523.25, 0, 0, 0
+      ];
+      const BGM_BASS = [
+        261.63, 0, 196.0, 0, 220.0, 0, 196.0, 0,
+        174.61, 0, 196.0, 0, 261.63, 0, 196.0, 0,
+        261.63, 0, 196.0, 0, 220.0, 0, 174.61, 0,
+        196.0, 0, 196.0, 0, 261.63, 0, 196.0, 0
+      ];
+
+      // Build the 19 actors with deterministic entrances, gift exchange partners, and traits
+      let mCount = 0;
+      let fCount = 0;
+      const actors = TEAM_ROSTER.map(function (person, idx) {
+        const isFemale = person.gender === "F";
+        const shirt = isFemale ? FEMALE_TOPS[fCount % FEMALE_TOPS.length] : MALE_SHIRTS[mCount % MALE_SHIRTS.length];
+        const skirt = isFemale ? FEMALE_SKIRTS[fCount % FEMALE_SKIRTS.length] : "#1f2937";
+        const hijabCol = HIJAB_COLORS[fCount % HIJAB_COLORS.length];
+        const hairStyle = isFemale ? (fCount % 2) : (mCount % 3);
+        if (isFemale) fCount += 1; else mCount += 1;
+
+        const seat = SEATS[idx];
+        const dishSpot = DISH_SPOTS[idx];
+        const photoSpot = PHOTO_SPOTS[idx];
+        // Entrances from bottom doorway, left hallway, and right hallway
+        let startX = 160;
+        let startY = 192;
+        if (idx % 3 === 0) {
+          startX = -14;
+          startY = 138 + (idx % 4) * 6;
+        } else if (idx % 3 === 1) {
+          startX = 334;
+          startY = 138 + (idx % 4) * 6;
+        } else {
+          startX = 146 + (idx % 5) * 7;
+          startY = 194;
+        }
+
+        return {
+          idx: idx,
+          name: person.name,
+          gender: person.gender,
+          hijab: Boolean(person.hijab),
+          hijabCol: hijabCol,
+          hairStyle: hairStyle,
+          shirt: shirt,
+          skirt: skirt,
+          hair: HAIRS[idx % HAIRS.length],
+          skin: SKINS[idx % SKINS.length],
+          dishType: person.dish,
+          dishColor: DISH_COLORS[person.dish] || "#c2410c",
+          gift: GIFT_PALETTE[idx % GIFT_PALETTE.length],
+          startX: startX,
+          startY: startY,
+          seatX: seat.x,
+          seatY: seat.y,
+          dishX: dishSpot.x,
+          dishY: dishSpot.y,
+          photoX: photoSpot.x,
+          photoY: photoSpot.y,
+          arriveStart: idx * 0.42,
+          arriveDur: 3.2,
+          // Derangement partner (+7 mod 19, coprime so everyone exchanges cleanly across the table!)
+          partnerIdx: (idx + 7) % TEAM_ROSTER.length
+        };
+      });
+
+      // Pre-computed deterministic confetti bursts:
+      // 1) Gift opening burst along the table at t = 36.7s
+      // 2) Photo finale burst at t = 41.4s
+      const CONFETTI_SEEDS = [];
+      const CONF_COLS = ["#c2410c", "#0f766e", "#fbbf24", "#be123c", "#2563eb", "#10b981", "#ffffff"];
+      for (let i = 0; i < 64; i++) {
+        const seedA = Math.sin((i + 5) * 19.31) * 43758.5453;
+        const r1 = seedA - Math.floor(seedA);
+        const seedB = Math.sin((i + 41) * 63.17) * 19341.123;
+        const r2 = seedB - Math.floor(seedB);
+        CONFETTI_SEEDS.push({
+          spawnT: 36.7 + (i % 8) * 0.08,
+          ox: 58 + r1 * 204,
+          oy: 78 + r2 * 28,
+          vx: (r1 - 0.5) * 62,
+          vy: -24 - r2 * 28,
+          col: CONF_COLS[i % CONF_COLS.length],
+          sz: (i % 3 === 0) ? 2 : 1.4
+        });
+      }
+      for (let i = 0; i < 72; i++) {
+        const seedA = Math.sin(i * 12.9898) * 43758.5453;
+        const r1 = seedA - Math.floor(seedA);
+        const seedB = Math.sin((i + 31) * 78.233) * 19341.123;
+        const r2 = seedB - Math.floor(seedB);
+        const seedC = Math.sin((i + 71) * 41.17) * 29173.71;
+        const r3 = seedC - Math.floor(seedC);
+        CONFETTI_SEEDS.push({
+          spawnT: 41.4 + Math.floor(i / 24) * 1.35 + r3 * 0.25,
+          ox: 70 + r1 * 180,
+          oy: 46 + r2 * 24,
+          vx: (r1 - 0.5) * 58,
+          vy: -18 - r2 * 26,
+          col: CONF_COLS[i % CONF_COLS.length],
+          sz: (i % 3 === 0) ? 2 : 1.4
+        });
+      }
+
+      function initSound() {
+        try {
+          const saved = localStorage.getItem(STORAGE_STORY_SOUND_KEY);
+          if (saved === "off") soundEnabled = false;
+        } catch (err) {
+          // Ignore storage errors
+        }
+        syncSoundUI();
+      }
+
+      function syncSoundUI() {
+        soundOnIcon.style.display = soundEnabled ? "block" : "none";
+        soundOffIcon.style.display = soundEnabled ? "none" : "block";
+        soundToggleBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+        soundToggleBtn.setAttribute("aria-label", soundEnabled ? "Matikan suara" : "Aktifkan suara");
+      }
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return null;
+        if (!audioCtx) audioCtx = new Ctor();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type, volume, delay, endFreq) {
+        const ac = ensureAudio();
+        if (!ac || ac.state !== "running" || !freq) return;
+        try {
+          const start = ac.currentTime + (delay || 0);
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type || "triangle";
+          osc.frequency.setValueAtTime(freq, start);
+          if (endFreq) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
+          }
+          gain.gain.setValueAtTime(0.0008, start);
+          gain.gain.linearRampToValueAtTime(volume, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, start + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(start);
+          osc.stop(start + duration + 0.02);
+        } catch (err) {
+          // Ignore audio scheduling errors
+        }
+      }
+
+      function playNoiseBurst(duration, volume, filterFreq, delay) {
+        const ac = ensureAudio();
+        if (!ac || ac.state !== "running") return;
+        try {
+          const start = ac.currentTime + (delay || 0);
+          const bufferSize = Math.max(1, Math.floor(ac.sampleRate * duration));
+          const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+          }
+          const src = ac.createBufferSource();
+          src.buffer = buffer;
+          const filter = ac.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(filterFreq || 1200, start);
+          const gain = ac.createGain();
+          gain.gain.setValueAtTime(volume, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+          src.start(start);
+        } catch (err) {
+          // Ignore audio errors
+        }
+      }
+
+      function playBgmStep(stepIdx) {
+        const mel = BGM_MELODY[stepIdx % BGM_MELODY.length];
+        const bass = BGM_BASS[stepIdx % BGM_BASS.length];
+        if (mel) playTone(mel, 0.22, "triangle", 0.032, 0);
+        if (bass) playTone(bass, 0.34, "sine", 0.028, 0);
+      }
+
+      function playFootstep() {
+        playTone(170 + Math.random() * 45, 0.045, "triangle", 0.025, 0, 95);
+      }
+
+      function playDishPlace() {
+        playTone(980, 0.07, "sine", 0.035, 0, 1280);
+      }
+
+      function playEatMunch() {
+        playTone(320, 0.06, "triangle", 0.026, 0, 220);
+        playTone(380, 0.055, "triangle", 0.022, 0.08, 250);
+      }
+
+      function playBubblePop() {
+        playTone(540, 0.07, "sine", 0.03, 0, 780);
+      }
+
+      function playGiftDrop() {
+        playTone(280, 0.09, "sine", 0.035, 0, 440);
+      }
+
+      function playGiftWhoosh() {
+        playTone(260, 0.32, "sine", 0.04, 0, 620);
+        playNoiseBurst(0.24, 0.03, 950, 0.02);
+      }
+
+      function playConfettiPop() {
+        playNoiseBurst(0.16, 0.09, 1800, 0);
+        playTone(190, 0.11, "triangle", 0.08, 0, 75);
+        [659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
+          playTone(f, 0.22, "triangle", 0.045, 0.04 + i * 0.055);
+        });
+      }
+
+      function playCameraShutter() {
+        playNoiseBurst(0.055, 0.08, 2800, 0);
+        playNoiseBurst(0.07, 0.06, 2200, 0.065);
+      }
+
+      function playFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach(function (f, idx) {
+          playTone(f, 0.32, "triangle", 0.05, idx * 0.09);
+        });
+      }
+
+      function triggerTimelineAudio(prevT, curT, dt) {
+        if (!soundEnabled || curT <= prevT) return;
+
+        // Cozy BGM eighth-note clock
+        const stepDur = 0.26;
+        bgmAccumulator += dt;
+        while (bgmAccumulator >= stepDur) {
+          bgmAccumulator -= stepDur;
+          playBgmStep(bgmStep);
+          bgmStep += 1;
+        }
+
+        // Footsteps while walking in (0..10.8s) or moving to photo formation (38.5..40.9s)
+        const someoneWalking = (curT < 10.8) || (curT >= 38.5 && curT < 40.9);
+        if (someoneWalking) {
+          footstepAccumulator += dt;
+          if (footstepAccumulator >= 0.28) {
+            footstepAccumulator = 0;
+            playFootstep();
+          }
+        } else {
+          footstepAccumulator = 0;
+        }
+
+        // Dish placed sound when an actor finishes walking in
+        if (curT < 12) {
+          for (let i = 0; i < actors.length; i++) {
+            const placedAt = actors[i].arriveStart + actors[i].arriveDur;
+            if (prevT < placedAt && curT >= placedAt) {
+              playDishPlace();
+              break;
+            }
+          }
+        }
+
+        // Eating munch + speech bubble pop (12..24s)
+        if (curT >= 12 && curT < 24) {
+          eatAccumulator += dt;
+          if (eatAccumulator >= 1.35) {
+            eatAccumulator = 0;
+            playEatMunch();
+          }
+          const slot = Math.floor((curT - 12) * 1.1);
+          if (slot !== lastBubbleSlot) {
+            lastBubbleSlot = slot;
+            playBubblePop();
+          }
+        } else {
+          eatAccumulator = 0;
+        }
+
+        // Gift boxes placed on table (24.8..29.6s)
+        if (curT >= 24.8 && curT < 30.2) {
+          for (let i = 0; i < actors.length; i++) {
+            const appearT = 24.8 + i * 0.24;
+            if (prevT < appearT && curT >= appearT) {
+              playGiftDrop();
+              break;
+            }
+          }
+        }
+
+        // Gifts flying across the table at 31.5s
+        if (prevT < 31.5 && curT >= 31.5) {
+          playGiftWhoosh();
+        }
+
+        // Gift opening confetti pop + sparkle at 36.7s
+        if (prevT < 36.7 && curT >= 36.7) {
+          playConfettiPop();
+        }
+
+        // Group photo camera flash + finale fanfare at 41.35s
+        if (prevT < 41.35 && curT >= 41.35) {
+          playCameraShutter();
+          playFanfare();
+        }
+      }
+
+      function applyTheme(theme) {
+        isDark = theme === "dark";
+        if (isDark) {
+          document.documentElement.setAttribute("data-theme", "dark");
+          themeToggleBtn.textContent = "Mode Terang";
+          themeToggleBtn.setAttribute("aria-pressed", "true");
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+          themeToggleBtn.textContent = "Mode Gelap";
+          themeToggleBtn.setAttribute("aria-pressed", "false");
+        }
+      }
+
+      function initTheme() {
+        let saved = null;
+        try {
+          saved = localStorage.getItem(STORAGE_THEME_KEY);
+        } catch (err) {
+          saved = null;
+        }
+        if (saved === "dark" || saved === "light") {
+          applyTheme(saved);
+          return;
+        }
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+
+      function toggleTheme() {
+        const next = isDark ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem(STORAGE_THEME_KEY, next);
+        } catch (err) {
+          // Ignore storage errors
+        }
+        renderAtTime(elapsed);
+      }
+
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.round(sec));
+        return pad2(Math.floor(s / 60)) + ":" + pad2(s % 60);
+      }
+
+      function syncPlayPauseUI() {
+        if (isPlaying) {
+          playIcon.style.display = "none";
+          pauseIcon.style.display = "block";
+          playPauseBtn.setAttribute("aria-label", "Jeda");
+        } else {
+          playIcon.style.display = "block";
+          pauseIcon.style.display = "none";
+          playPauseBtn.setAttribute("aria-label", "Putar");
+        }
+      }
+
+      function getStoryBeat(t) {
+        if (t < 11.5) {
+          return {
+            clock: "12:00 WIB",
+            text: "Jam 12.00 WIB. Ke-19 anggota tim berdatangan ke meja tengah kantor membawa hidangan potluck masing-masing."
+          };
+        }
+        if (t < 24) {
+          return {
+            clock: "12:20 WIB",
+            text: "Meja tengah kantor penuh makanan! Semua makan siang bareng, ngobrol seru, dan saling cicip menu."
+          };
+        }
+        if (t < 31.5) {
+          return {
+            clock: "13:00 WIB",
+            text: "Selesai makan siang, piring dibereskan dan semua mengeluarkan kotak kado masing-masing di atas meja."
+          };
+        }
+        if (t < 39.5) {
+          return {
+            clock: "13:10 WIB",
+            text: "Sesi tukar kado dimulai! Kado saling berpindah tangan melintasi meja tengah diiringi tawa ramai."
+          };
+        }
+        return {
+          clock: "13:25 WIB",
+          text: "Setelah semua membuka kado baru, 19 anggota tim berkumpul di meja tengah untuk foto bareng!"
+        };
+      }
+
+      // Draw crisp pixel-grid rectangle (virtual 320x180 scaled by PX=3 -> 960x540)
+      function pxRect(x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x) * PX, Math.round(y) * PX, Math.round(w) * PX, Math.round(h) * PX);
+      }
+
+      function easeOutCubic(u) {
+        const c = Math.max(0, Math.min(1, u));
+        return 1 - Math.pow(1 - c, 3);
+      }
+
+      function drawOfficeRoom(t) {
+        const wallTop = isDark ? "#2d2823" : "#e8dfd1";
+        const wallShade = isDark ? "#231f1b" : "#d9ceb9";
+        const trimCol = isDark ? "#4a3f35" : "#8c6239";
+        const floorA = isDark ? "#3b2f24" : "#d7b48a";
+        const floorB = isDark ? "#33281f" : "#cea87c";
+        const plankLine = isDark ? "#292018" : "#bc9568";
+        const rugOuter = isDark ? "#2f3e3b" : "#97b5aa";
+        const rugInner = isDark ? "#394d48" : "#b3ccc2";
+
+        // North wall
+        pxRect(0, 0, 320, 40, wallTop);
+        pxRect(0, 36, 320, 4, wallShade);
+        pxRect(0, 40, 320, 4, trimCol);
+
+        // Wooden plank floor
+        for (let y = 44; y < 180; y += 8) {
+          for (let x = 0; x < 320; x += 24) {
+            const shift = ((y - 44) / 8) % 2 === 0 ? 0 : 12;
+            const col = ((x / 24 + (y - 44) / 8) % 2 === 0) ? floorA : floorB;
+            pxRect(x + shift - 12, y, 24, 7, col);
+            pxRect(x + shift - 12, y + 7, 24, 1, plankLine);
+          }
+        }
+
+        // Three sunny office windows
+        const sky = isDark ? "#1e293b" : "#bae6fd";
+        const sunPatch = isDark ? "rgba(251, 191, 36, 0.08)" : "rgba(254, 243, 199, 0.24)";
+        [24, 134, 244].forEach(function (wx) {
+          pxRect(wx - 2, 7, 52, 25, trimCol);
+          pxRect(wx, 9, 48, 21, sky);
+          pxRect(wx + 23, 9, 2, 21, trimCol);
+          pxRect(wx, 19, 48, 2, trimCol);
+          if (isDark) {
+            pxRect(wx + 36, 12, 4, 4, "#fde68a");
+          } else {
+            pxRect(wx + 8, 12, 10, 3, "#ffffff");
+          }
+          ctx.fillStyle = sunPatch;
+          ctx.fillRect((wx - 3) * PX, 44 * PX, 54 * PX, 22 * PX);
+        });
+
+        // Office wall clock
+        pxRect(98, 11, 14, 14, trimCol);
+        pxRect(100, 13, 10, 10, isDark ? "#f5f2ec" : "#ffffff");
+        pxRect(104, 15, 2, 4, "#1c1917");
+        pxRect(104, 18, 4, 2, "#c2410c");
+
+        // Kanban / whiteboard
+        pxRect(198, 9, 34, 22, trimCol);
+        pxRect(200, 11, 30, 18, isDark ? "#334155" : "#f8fafc");
+        pxRect(203, 14, 7, 5, "#fbbf24");
+        pxRect(212, 14, 7, 5, "#38bdf8");
+        pxRect(221, 14, 6, 5, "#fb7185");
+        pxRect(203, 21, 18, 2, "#94a3b8");
+
+        // Corner plants
+        drawPlant(10, 38, t);
+        drawPlant(300, 38, t);
+        drawPlant(10, 154, t);
+        drawPlant(300, 154, t);
+
+        // Large center rug for 19 people
+        pxRect(36, 62, 248, 72, rugOuter);
+        pxRect(40, 66, 240, 64, rugInner);
+
+        // Left pantry dispenser & coffee counter
+        pxRect(5, 82, 18, 34, "#7c5230");
+        pxRect(7, 84, 14, 14, "#9a6a42");
+        pxRect(10, 76, 8, 6, "#0284c7");
+        pxRect(12, 73, 4, 3, "#e0f2fe");
+
+        // Right storage credenza
+        pxRect(297, 82, 18, 34, "#7c5230");
+        pxRect(299, 84, 14, 14, "#9a6a42");
+        pxRect(301, 77, 5, 5, "#be123c");
+        pxRect(307, 78, 5, 4, "#d97706");
+
+        // Bottom entrance mat
+        pxRect(138, 170, 44, 10, "#8c6239");
+        pxRect(142, 172, 36, 6, isDark ? "#4a3728" : "#b88b5a");
+      }
+
+      function drawPlant(x, y, t) {
+        const sway = Math.round(Math.sin(t * 2 + x) * 0.6);
+        pxRect(x + 1, y + 8, 8, 7, "#b45309");
+        pxRect(x, y + 7, 10, 2, "#d97706");
+        pxRect(x + 1 + sway, y + 1, 8, 6, "#15803d");
+        pxRect(x + 3 + sway, y - 2, 4, 4, "#22c55e");
+      }
+
+      function drawBanquetTable() {
+        // Long banquet table: x=56..264 (width 208), y=78..108
+        pxRect(58, 108, 204, 7, "rgba(28, 25, 23, 0.24)");
+        pxRect(62, 106, 6, 9, "#5c3a21");
+        pxRect(157, 106, 6, 9, "#5c3a21");
+        pxRect(252, 106, 6, 9, "#5c3a21");
+
+        pxRect(56, 78, 208, 30, "#6f4729");
+        pxRect(58, 79, 204, 25, isDark ? "#e7dfd1" : "#fffaf0");
+        pxRect(58, 102, 204, 3, isDark ? "#cfc4b2" : "#eadfce");
+        // Warm runner stripe down the middle
+        pxRect(58, 90, 204, 5, isDark ? "#9f3a12" : "#d96b38");
+      }
+
+      function drawDish(x, y, dishType, color, showSteam, t) {
+        pxRect(x - 4, y - 2, 8, 5, "#f8fafc");
+        pxRect(x - 3, y + 3, 6, 1, "#cbd5e1");
+
+        if (dishType === "minum") {
+          pxRect(x - 2, y - 5, 4, 6, color);
+          pxRect(x - 1, y - 6, 2, 1, "#ffffff");
+        } else if (dishType === "karbo") {
+          pxRect(x - 3, y - 3, 6, 3, "#fffbeb");
+          pxRect(x - 2, y - 4, 4, 1, "#ffffff");
+          pxRect(x - 3, y, 6, 2, color);
+        } else if (dishType === "dessert") {
+          pxRect(x - 3, y - 3, 6, 4, "#fbcfe8");
+          pxRect(x - 1, y - 5, 2, 2, "#be123c");
+        } else {
+          pxRect(x - 3, y - 3, 6, 4, color);
+          pxRect(x - 2, y - 4, 3, 1, "#fde68a");
+        }
+
+        if (showSteam) {
+          const rise = (t * 7 + x) % 7;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.fillRect(Math.round(x - 1) * PX, Math.round(y - 6 - rise) * PX, PX, 2 * PX);
+          ctx.fillRect(Math.round(x + 2) * PX, Math.round(y - 7 - ((rise + 3) % 7)) * PX, PX, 2 * PX);
+        }
+      }
+
+      function drawGiftBox(x, y, gift, bounce) {
+        const by = Math.round(y - bounce);
+        const bx = Math.round(x);
+        pxRect(bx - 4, by - 4, 8, 7, gift.box);
+        pxRect(bx - 1, by - 4, 2, 7, gift.rib);
+        pxRect(bx - 4, by - 1, 8, 2, gift.rib);
+        pxRect(bx - 2, by - 6, 2, 2, gift.rib);
+        pxRect(bx + 1, by - 6, 2, 2, gift.rib);
+      }
+
+      function drawCharacter(actor, x, y, walking, holding, mode, t) {
+        const bob = walking
+          ? Math.abs(Math.sin(t * 10 + actor.idx)) * 1.8
+          : (mode === "eat" ? Math.sin(t * 5.2 + actor.idx) * 0.8 : Math.sin(t * 2.8 + actor.idx) * 0.45);
+
+        const px = Math.round(x);
+        const py = Math.round(y - bob);
+
+        // Ground shadow
+        pxRect(px - 4, Math.round(y) + 3, 8, 2, "rgba(28, 25, 23, 0.24)");
+
+        const step = walking ? Math.round(Math.sin(t * 10 + actor.idx) * 1.5) : 0;
+
+        if (actor.gender === "F") {
+          // Female character: shoes + skirt/dress + blouse + female hair or hijab
+          pxRect(px - 3, py + 2 + step, 2, 2, "#3b2314");
+          pxRect(px + 1, py + 2 - step, 2, 2, "#3b2314");
+          // A-line pixel skirt
+          pxRect(px - 5, py - 1, 10, 3, actor.skirt);
+          // Blouse / cardigan
+          pxRect(px - 4, py - 7, 8, 6, actor.shirt);
+          pxRect(px - 1, py - 7, 2, 2, "#fff1f2");
+
+          // Head
+          pxRect(px - 4, py - 15, 8, 8, actor.skin);
+
+          if (actor.hijab) {
+            // Neat Harvest Moon rounded headscarf framing face
+            pxRect(px - 5, py - 17, 10, 3, actor.hijabCol);
+            pxRect(px - 6, py - 15, 2, 8, actor.hijabCol);
+            pxRect(px + 4, py - 15, 2, 8, actor.hijabCol);
+            pxRect(px - 3, py - 8, 6, 2, actor.hijabCol);
+          } else {
+            // Long feminine hair flowing past shoulders + hair clip accent
+            pxRect(px - 5, py - 17, 10, 3, actor.hair);
+            pxRect(px - 6, py - 15, 2, 10, actor.hair);
+            pxRect(px + 4, py - 15, 2, 10, actor.hair);
+            if (actor.hairStyle === 0) {
+              pxRect(px + 3, py - 15, 2, 2, "#fbbf24");
+            } else {
+              pxRect(px - 5, py - 15, 2, 2, "#fb7185");
+            }
+          }
+        } else {
+          // Male character: trousers + collared shirt + short varied male haircut
+          pxRect(px - 3, py + 1 + step, 2, 3, "#1e293b");
+          pxRect(px + 1, py + 1 - step, 2, 3, "#1e293b");
+          // Shirt
+          pxRect(px - 4, py - 7, 8, 8, actor.shirt);
+          pxRect(px - 1, py - 7, 2, 3, "#f8fafc");
+
+          // Head
+          pxRect(px - 4, py - 15, 8, 8, actor.skin);
+
+          // Short male hair variations
+          pxRect(px - 5, py - 17, 10, 3, actor.hair);
+          pxRect(px - 5, py - 14, 1, 2, actor.hair);
+          pxRect(px + 4, py - 14, 1, 2, actor.hair);
+          if (actor.hairStyle === 1) {
+            // Spiky top tuft
+            pxRect(px - 2, py - 18, 2, 1, actor.hair);
+            pxRect(px + 1, py - 18, 2, 1, actor.hair);
+          } else if (actor.hairStyle === 2) {
+            // Side part fringe
+            pxRect(px - 3, py - 14, 3, 1, actor.hair);
+          }
+        }
+
+        // Eyes & periodic blink
+        const blink = Math.sin(t * 1.5 + actor.idx * 1.9) > 0.96;
+        if (!blink) {
+          pxRect(px - 3, py - 12, 1, 2, "#1c1917");
+          pxRect(px + 2, py - 12, 1, 2, "#1c1917");
+        } else {
+          pxRect(px - 3, py - 11, 1, 1, "#1c1917");
+          pxRect(px + 2, py - 11, 1, 1, "#1c1917");
+        }
+
+        // Rosy cheeks
+        pxRect(px - 3, py - 10, 1, 1, "#f43f5e");
+        pxRect(px + 2, py - 10, 1, 1, "#f43f5e");
+
+        // Props or waving arm
+        if (holding === "dish") {
+          drawDish(px, py - 3, actor.dishType, actor.dishColor, false, t);
+        } else if (holding === "gift") {
+          drawGiftBox(px, py - 2, actor.gift, 0);
+        } else if (mode === "wave") {
+          const armY = py - 10 + Math.round(Math.sin(t * 9 + actor.idx) * 1.5);
+          pxRect(px + 4, armY, 2, 4, actor.skin);
+        }
+
+        // Crisp high-res name tag at native 960x540 resolution
+        const sx = px * PX;
+        const sy = (py - 18) * PX;
+        ctx.font = "700 11px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const tw = Math.ceil(ctx.measureText(actor.name).width) + 10;
+        const th = 16;
+        ctx.fillStyle = isDark ? "rgba(20, 18, 16, 0.84)" : "rgba(255, 255, 255, 0.9)";
+        ctx.fillRect(Math.round(sx - tw / 2), Math.round(sy - th), tw, th);
+        ctx.strokeStyle = actor.gender === "F" ? "rgba(190, 18, 60, 0.45)" : "rgba(29, 78, 216, 0.4)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(Math.round(sx - tw / 2) + 0.5, Math.round(sy - th) + 0.5, tw - 1, th - 1);
+        ctx.fillStyle = isDark ? "#f5f2ec" : "#1c1917";
+        ctx.fillText(actor.name, sx, Math.round(sy - th / 2));
+      }
+
+      function drawSpeechBubble(vx, vy, word) {
+        const sx = vx * PX;
+        const sy = (vy - 25) * PX;
+        ctx.font = "700 11px system-ui, -apple-system, sans-serif";
+        const tw = Math.ceil(ctx.measureText(word).width) + 12;
+        const th = 18;
+        ctx.fillStyle = "#fffbeb";
+        ctx.fillRect(Math.round(sx - tw / 2), Math.round(sy - th), tw, th);
+        ctx.strokeStyle = "#1c1917";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(Math.round(sx - tw / 2), Math.round(sy - th), tw, th);
+        ctx.fillStyle = "#1c1917";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(word, sx, Math.round(sy - th / 2));
+      }
+
+      const PIXEL_FONT = {
+        P: ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+        O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+        T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+        L: ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+        K: ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+        I: ["11111", "00100", "00100", "00100", "00100", "00100", "11111"]
+      };
+      const POTLOKI_LETTERS = ["P", "O", "T", "L", "O", "K", "I"];
+      const POTLOKI_COLORS = ["#fbbf24", "#fde047", "#fb923c", "#f59e0b", "#fde047", "#fb923c", "#fbbf24"];
+
+      function easeOutBack(u) {
+        const c = Math.max(0, Math.min(1, u));
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+      }
+
+      function drawPixelStar(cx, cy, r, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(cx - r), Math.round(cy - 2), Math.round(r * 2), 4);
+        ctx.fillRect(Math.round(cx - 2), Math.round(cy - r), 4, Math.round(r * 2));
+      }
+
+      function drawFinalePotlokiOverlay(t) {
+        if (t < 42.15) return;
+
+        // Smooth dark game-ending fade out over the office characters
+        const fadeProgress = Math.min(1, (t - 42.15) / 1.15);
+        const dimAlpha = easeOutCubic(fadeProgress) * 0.74;
+        ctx.fillStyle = "rgba(15, 12, 10, " + dimAlpha.toFixed(3) + ")";
+        ctx.fillRect(0, 0, CW, CH);
+
+        // Subtle warm vignette frame
+        ctx.strokeStyle = "rgba(251, 191, 36, " + (easeOutCubic(fadeProgress) * 0.35).toFixed(3) + ")";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(18, 18, CW - 36, CH - 36);
+
+        // Draw chunky pixel-art "POTLOKI" letters with staggered bounce + continuous wave
+        const cell = 14;
+        const letterW = 5 * cell;
+        const letterH = 7 * cell;
+        const gap = 18;
+        const totalW = POTLOKI_LETTERS.length * letterW + (POTLOKI_LETTERS.length - 1) * gap;
+        const startX = Math.round((CW - totalW) / 2);
+        const baseY = Math.round((CH - letterH) / 2) - 16;
+
+        POTLOKI_LETTERS.forEach(function (ch, idx) {
+          const enterAt = 42.45 + idx * 0.12;
+          if (t < enterAt) return;
+
+          const age = t - enterAt;
+          const enterU = Math.min(1, age / 0.48);
+          const alpha = Math.min(1, age / 0.25);
+          const dropOffset = (1 - easeOutBack(enterU)) * -58;
+          const waveY = enterU >= 1
+            ? Math.sin((t - enterAt) * 4.8 - idx * 0.72) * 9
+            : 0;
+          const waveX = enterU >= 1
+            ? Math.cos((t - enterAt) * 2.4 - idx * 0.5) * 2
+            : 0;
+
+          const lx = Math.round(startX + idx * (letterW + gap) + waveX);
+          const ly = Math.round(baseY + dropOffset + waveY);
+          const grid = PIXEL_FONT[ch];
+          const fillCol = POTLOKI_COLORS[idx % POTLOKI_COLORS.length];
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+
+          // Pass 1: chunky 3D dark drop shadow
+          ctx.fillStyle = "#120a05";
+          for (let r = 0; r < grid.length; r++) {
+            for (let c = 0; c < grid[r].length; c++) {
+              if (grid[r][c] === "1") {
+                ctx.fillRect(lx + c * cell + 6, ly + r * cell + 7, cell, cell);
+              }
+            }
+          }
+
+          // Pass 2: crisp dark outline + bright warm pixel body + top highlight bevel
+          for (let r = 0; r < grid.length; r++) {
+            for (let c = 0; c < grid[r].length; c++) {
+              if (grid[r][c] === "1") {
+                const bx = lx + c * cell;
+                const by = ly + r * cell;
+                ctx.fillStyle = "#1c120c";
+                ctx.fillRect(bx - 2, by - 2, cell + 4, cell + 4);
+                ctx.fillStyle = fillCol;
+                ctx.fillRect(bx, by, cell, cell);
+                ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+                ctx.fillRect(bx, by, cell, 3);
+              }
+            }
+          }
+
+          ctx.restore();
+        });
+
+        // Twinkling pixel stars framing POTLOKI
+        if (t >= 43.2) {
+          const starSpots = [
+            { x: 132, y: 174, phase: 0 },
+            { x: 828, y: 184, phase: 1.4 },
+            { x: 162, y: 344, phase: 2.6 },
+            { x: 798, y: 336, phase: 3.9 },
+            { x: 480, y: 124, phase: 5.1 }
+          ];
+          starSpots.forEach(function (s) {
+            const pulse = 0.45 + 0.55 * Math.abs(Math.sin(t * 3.8 + s.phase));
+            ctx.globalAlpha = pulse;
+            drawPixelStar(s.x, s.y, 5 + pulse * 4, "#fef08a");
+            ctx.globalAlpha = 1;
+          });
+        }
+
+        // Crisp high-contrast subtitle under POTLOKI
+        if (t >= 43.5) {
+          const subAlpha = Math.min(1, (t - 43.5) / 0.55);
+          ctx.save();
+          ctx.globalAlpha = subAlpha;
+          ctx.font = "700 18px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const subText = "POTLUCK WITH LOKI";
+          const subY = baseY + letterH + 46;
+          ctx.fillStyle = "rgba(18, 10, 5, 0.9)";
+          ctx.fillText(subText, CW / 2 + 2, subY + 2);
+          ctx.fillStyle = "#fef3c7";
+          ctx.fillText(subText, CW / 2, subY);
+          ctx.restore();
+        }
+      }
+
+      function drawDeterministicConfetti(t) {
+        if (t < 36.7) return;
+        CONFETTI_SEEDS.forEach(function (c) {
+          const age = t - c.spawnT;
+          if (age < 0 || age > 3.2) return;
+          const x = c.ox + c.vx * age * 0.45;
+          const y = c.oy + c.vy * age * 0.45 + 22 * age * age * 0.45;
+          const alpha = Math.max(0, 1 - age / 3.2);
+          ctx.globalAlpha = alpha;
+          pxRect(x, y, c.sz, c.sz, c.col);
+          ctx.globalAlpha = 1;
+        });
+      }
+
+      function renderAtTime(t) {
+        const clampedT = Math.max(0, Math.min(TOTAL_DURATION, t));
+
+        // Update player bar
+        if (!isScrubbing) {
+          timelineScrubber.value = clampedT.toFixed(2);
+        }
+        timeReadout.textContent = formatMMSS(clampedT) + " / " + formatMMSS(TOTAL_DURATION);
+
+        ctx.clearRect(0, 0, CW, CH);
+        drawOfficeRoom(clampedT);
+
+        const drawList = [];
+
+        // Center banquet table at virtual Y = 94
+        drawList.push({
+          y: 94,
+          fn: drawBanquetTable
+        });
+
+        // Table items across the continuous 48s timeline:
+        // 0..11.5s: arriving & placing dishes
+        // 11.5..24s: eating feast together
+        // 24..31.5s: dishes cleared, 19 wrapped gifts placed onto table
+        // 31.5..38.5s: gifts arc across the table to exchange partners!
+        // 38.5..48s: everyone moves into 2-row group photo formation + flash & confetti at 41.4s
+        if (clampedT < 24.8) {
+          actors.forEach(function (a) {
+            const placedAt = a.arriveStart + a.arriveDur;
+            if (clampedT >= placedAt) {
+              drawList.push({
+                y: 95,
+                fn: function () { drawDish(a.dishX, a.dishY, a.dishType, a.dishColor, clampedT < 24, clampedT); }
+              });
+            }
+          });
+        } else if (clampedT < 31.5) {
+          const lt = clampedT - 24.8;
+          actors.forEach(function (a, i) {
+            const appearT = i * 0.24;
+            if (lt >= appearT) {
+              const localAge = lt - appearT;
+              const bounce = localAge < 0.7 ? Math.abs(Math.sin(localAge * 9)) * 2.5 : 0;
+              drawList.push({
+                y: 95,
+                fn: function () { drawGiftBox(a.dishX, a.dishY, a.gift, bounce); }
+              });
+            }
+          });
+        } else if (clampedT < 38.5) {
+          const p = Math.min(1, (clampedT - 31.5) / 5.2);
+          const easedP = easeOutCubic(p);
+          actors.forEach(function (a) {
+            const target = actors[a.partnerIdx];
+            const gx = a.dishX + (target.dishX - a.dishX) * easedP;
+            const gy = a.dishY + (target.dishY - a.dishY) * easedP - Math.sin(p * Math.PI) * 14;
+            drawList.push({
+              y: 96,
+              fn: function () { drawGiftBox(gx, gy, a.gift, 0); }
+            });
+          });
+        }
+
+        // 19 Characters
+        actors.forEach(function (a, i) {
+          let x = a.seatX;
+          let y = a.seatY;
+          let walking = false;
+          let holding = null;
+          let mode = "idle";
+
+          if (clampedT < 11.5) {
+            if (clampedT < a.arriveStart) {
+              x = a.startX;
+              y = a.startY;
+              holding = "dish";
+            } else if (clampedT < a.arriveStart + a.arriveDur) {
+              const u = easeOutCubic((clampedT - a.arriveStart) / a.arriveDur);
+              x = a.startX + (a.seatX - a.startX) * u;
+              y = a.startY + (a.seatY - a.startY) * u;
+              walking = true;
+              holding = "dish";
+            }
+          } else if (clampedT < 24.8) {
+            mode = "eat";
+          } else if (clampedT < 31.5) {
+            const lt = clampedT - 24.8;
+            if (lt < i * 0.24) {
+              holding = "gift";
+            }
+          } else if (clampedT < 38.5) {
+            if (clampedT >= 36.8) {
+              holding = "gift";
+            }
+          } else {
+            const u = easeOutCubic((clampedT - 38.5) / 2.4);
+            x = a.seatX + (a.photoX - a.seatX) * u;
+            y = a.seatY + (a.photoY - a.seatY) * u;
+            walking = u < 1;
+            holding = u < 0.7 ? "gift" : null;
+            mode = u >= 1 ? "wave" : "idle";
+          }
+
+          drawList.push({
+            y: y,
+            fn: function () {
+              drawCharacter(a, x, y, walking, holding, mode, clampedT);
+
+              // Lively staggered dining bubbles
+              if (clampedT >= 12 && clampedT < 24) {
+                const slot = Math.floor((clampedT - 12) * 1.1);
+                if ((slot * 5 + 3) % actors.length === i) {
+                  drawSpeechBubble(x, y, CHAT_WORDS[i % CHAT_WORDS.length]);
+                }
+              }
+
+              // Gift reaction bubbles
+              if (clampedT >= 36.8 && clampedT < 39.2 && (i % 6 === Math.floor((clampedT - 36.8) * 3) % 6)) {
+                drawSpeechBubble(x, y, "Makasih!");
+              }
+            }
+          });
+        });
+
+        drawList.sort(function (a, b) { return a.y - b.y; });
+        drawList.forEach(function (d) { d.fn(); });
+
+        // Celebration camera flash at 41.35s, followed by dark fade-out + animated POTLOKI title
+        if (clampedT < 42.15) {
+          drawDeterministicConfetti(clampedT);
+        }
+
+        if (clampedT >= 41.35 && clampedT <= 42.15) {
+          const flashProgress = (clampedT - 41.35) / 0.8;
+          const alpha = Math.max(0, (1 - flashProgress) * 0.82);
+          ctx.fillStyle = "rgba(255, 255, 255, " + alpha.toFixed(3) + ")";
+          ctx.fillRect(0, 0, CW, CH);
+        }
+
+        if (clampedT >= 42.15) {
+          drawFinalePotlokiOverlay(clampedT);
+          drawDeterministicConfetti(clampedT);
+        }
+      }
+
+      function togglePlayPause() {
+        ensureAudio();
+        if (elapsed >= TOTAL_DURATION) {
+          elapsed = 0;
+          isPlaying = true;
+          syncPlayPauseUI();
+          renderAtTime(elapsed);
+          return;
+        }
+        isPlaying = !isPlaying;
+        syncPlayPauseUI();
+      }
+
+      function loop(now) {
+        const rawDt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        if (isPlaying && !isScrubbing) {
+          const prevT = elapsed;
+          const stepDt = rawDt * speedMultiplier;
+          elapsed += stepDt;
+          if (elapsed > maxWatched) {
+            maxWatched = elapsed;
+          }
+          if (elapsed >= TOTAL_DURATION) {
+            elapsed = TOTAL_DURATION;
+            maxWatched = TOTAL_DURATION;
+            isPlaying = false;
+            syncPlayPauseUI();
+            if (!hasNotifiedEnd) {
+              hasNotifiedEnd = true;
+              if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: "POTLOKI_STORY_ENDED" }, "*");
+              }
+            }
+          }
+          triggerTimelineAudio(prevT, elapsed, stepDt);
+          renderAtTime(elapsed);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      // Unlock Web Audio automatically on first click/tap anywhere
+      window.addEventListener("pointerdown", function () {
+        ensureAudio();
+      }, { once: true });
+
+      playPauseBtn.addEventListener("click", togglePlayPause);
+      canvasFrame.addEventListener("click", togglePlayPause);
+
+      replayBtn.addEventListener("click", function () {
+        ensureAudio();
+        elapsed = 0;
+        bgmStep = 0;
+        bgmAccumulator = 0;
+        lastBubbleSlot = -1;
+        isPlaying = true;
+        syncPlayPauseUI();
+        renderAtTime(0);
+      });
+
+      soundToggleBtn.addEventListener("click", function () {
+        soundEnabled = !soundEnabled;
+        try {
+          localStorage.setItem(STORAGE_STORY_SOUND_KEY, soundEnabled ? "on" : "off");
+        } catch (err) {
+          // Ignore storage errors
+        }
+        syncSoundUI();
+        if (soundEnabled) ensureAudio();
+      });
+
+      timelineScrubber.addEventListener("pointerdown", function () {
+        ensureAudio();
+        isScrubbing = true;
+      });
+      window.addEventListener("pointerup", function () {
+        if (isScrubbing) {
+          isScrubbing = false;
+        }
+      });
+      timelineScrubber.addEventListener("input", function () {
+        let target = Number(timelineScrubber.value) || 0;
+        if (isEmbedded && target > maxWatched) {
+          target = maxWatched;
+          timelineScrubber.value = target.toFixed(2);
+        }
+        elapsed = target;
+        lastBubbleSlot = -1;
+        renderAtTime(elapsed);
+      });
+
+      speedChips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          ensureAudio();
+          speedMultiplier = Number(chip.getAttribute("data-speed")) || 1;
+          speedChips.forEach(function (c) {
+            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+          });
+        });
+      });
+
+      themeToggleBtn.addEventListener("click", toggleTheme);
+
+      if (isEmbedded) {
+        document.body.classList.add("is-embedded");
+      }
+
+      window.addEventListener("message", function (e) {
+        if (!e.data || typeof e.data !== "object") return;
+        if (e.data.type === "POTLOKI_THEME" && (e.data.theme === "dark" || e.data.theme === "light")) {
+          applyTheme(e.data.theme);
+          renderAtTime(elapsed);
+        } else if (e.data.type === "POTLOKI_PAUSE") {
+          isPlaying = false;
+          syncPlayPauseUI();
+        }
+      });
+
+      initTheme();
+      initSound();
+
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        isPlaying = false;
+      }
+      syncPlayPauseUI();
+      renderAtTime(0);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
