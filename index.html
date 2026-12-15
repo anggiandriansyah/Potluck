@@ -1214,6 +1214,32 @@
       color: var(--success-text);
     }
 
+    .poster-preview-wrap {
+      margin: 0 0 14px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface-alt);
+      text-align: center;
+    }
+
+    .poster-preview-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 52dvh;
+      object-fit: contain;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      background-color: #ffffff;
+    }
+
+    .poster-preview-hint {
+      margin: 0 0 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
     .lock-icon-wrap {
       width: 52px;
       height: 52px;
@@ -1552,6 +1578,15 @@
 
       <p id="termsDlStatus" class="terms-dl-status hidden" role="status"></p>
 
+      <div id="posterPreviewBox" class="poster-preview-wrap hidden">
+        <img id="posterPreviewImg" alt="Poster Syarat, Ketentuan & Rundown POTLOKI" />
+        <p class="poster-preview-hint">Di HP (iOS/Android): tekan dan tahan gambar di atas lalu pilih Simpan ke Foto, atau klik tombol di bawah.</p>
+        <div class="btn-row">
+          <button id="posterSaveAgainBtn" type="button" class="btn-primary btn-grow">Simpan / Bagikan</button>
+          <button id="posterClosePreviewBtn" type="button">Tutup Preview</button>
+        </div>
+      </div>
+
       <!-- PAGE 1: SYARAT & KETENTUAN -->
       <div id="termsPage1">
         <h2 id="termsModalTitle" class="terms-title">Syarat & Ketentuan POTLOKI</h2>
@@ -1874,6 +1909,12 @@
       const termsStepLabel = document.getElementById("termsStepLabel");
       const downloadTermsPngBtn = document.getElementById("downloadTermsPngBtn");
       const termsDlStatus = document.getElementById("termsDlStatus");
+      const posterPreviewBox = document.getElementById("posterPreviewBox");
+      const posterPreviewImg = document.getElementById("posterPreviewImg");
+      const posterSaveAgainBtn = document.getElementById("posterSaveAgainBtn");
+      const posterClosePreviewBtn = document.getElementById("posterClosePreviewBtn");
+      let lastPosterBlob = null;
+      let lastPosterUrl = "";
       const termsPage1 = document.getElementById("termsPage1");
       const termsPage2 = document.getElementById("termsPage2");
       const termsNextBtn = document.getElementById("termsNextBtn");
@@ -2785,6 +2826,7 @@
 
       function openTermsModal() {
         termsDlStatus.classList.add("hidden");
+        if (posterPreviewBox) posterPreviewBox.classList.add("hidden");
         termsAgreeCheck.checked = false;
         termsProceedBtn.disabled = true;
         setTermsPage(1);
@@ -2960,16 +3002,66 @@
         c.font = "italic 21px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
         c.fillText("*Waktu dapat menyesuaikan dengan situasi dan kondisi di lokasi.", 96, y);
 
-        const dataUrl = canvas.toDataURL("image/png");
-        const link = document.createElement("a");
-        link.href = dataUrl;
-        link.download = "POTLOKI-Syarat-dan-Rundown.png";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        canvas.toBlob(async function (blob) {
+          if (!blob) return;
+          lastPosterBlob = blob;
+          if (lastPosterUrl) {
+            try { URL.revokeObjectURL(lastPosterUrl); } catch (e) {}
+          }
+          lastPosterUrl = URL.createObjectURL(blob);
 
-        termsDlStatus.textContent = "Gambar PNG berhasil diunduh.";
-        termsDlStatus.classList.remove("hidden");
+          if (posterPreviewImg && posterPreviewBox) {
+            posterPreviewImg.src = lastPosterUrl;
+            posterPreviewBox.classList.remove("hidden");
+          }
+
+          await shareOrDownloadPosterBlob(blob, lastPosterUrl);
+        }, "image/png");
+      }
+
+      async function shareOrDownloadPosterBlob(blob, blobUrl) {
+        const fileName = "POTLOKI-Syarat-dan-Rundown.png";
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
+
+        // 1) Mobile native Share Sheet (iOS Safari & Android Chrome: 1-tap Save Image)
+        if (isMobile && typeof File !== "undefined" && navigator.share) {
+          try {
+            const file = new File([blob], fileName, { type: "image/png" });
+            if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                title: "POTLOKI - Syarat & Rundown Acara"
+              });
+              termsDlStatus.textContent = "Gambar siap disimpan melalui menu Bagikan.";
+              termsDlStatus.classList.remove("hidden");
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") {
+              termsDlStatus.textContent = "Kamu juga bisa tekan & tahan gambar di bawah untuk menyimpan.";
+              termsDlStatus.classList.remove("hidden");
+              return;
+            }
+          }
+        }
+
+        // 2) Standard Blob URL download (Desktop & Android Chrome)
+        try {
+          const link = document.createElement("a");
+          link.href = blobUrl;
+          link.download = fileName;
+          link.rel = "noopener";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          termsDlStatus.textContent = isMobile
+            ? "Jika tidak otomatis tersimpan, tekan & tahan gambar di bawah lalu pilih Simpan ke Foto."
+            : "Gambar PNG berhasil diunduh.";
+          termsDlStatus.classList.remove("hidden");
+        } catch (err) {
+          termsDlStatus.textContent = "Tekan & tahan gambar di bawah lalu pilih Simpan ke Foto.";
+          termsDlStatus.classList.remove("hidden");
+        }
       }
 
       async function renderParticipantsTable() {
@@ -3231,6 +3323,20 @@
       });
 
       downloadTermsPngBtn.addEventListener("click", downloadTermsAsPng);
+      if (posterSaveAgainBtn) {
+        posterSaveAgainBtn.addEventListener("click", function () {
+          if (lastPosterBlob && lastPosterUrl) {
+            shareOrDownloadPosterBlob(lastPosterBlob, lastPosterUrl);
+          } else {
+            downloadTermsAsPng();
+          }
+        });
+      }
+      if (posterClosePreviewBtn) {
+        posterClosePreviewBtn.addEventListener("click", function () {
+          if (posterPreviewBox) posterPreviewBox.classList.add("hidden");
+        });
+      }
 
       alreadyViewUsersBtn.addEventListener("click", function () { showStep("participants"); });
       alreadyFinishBtn.addEventListener("click", openWaModal);

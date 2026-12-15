@@ -272,7 +272,10 @@
       border-right: none;
     }
 
-    .speed-chip[aria-pressed="true"] {
+    button.speed-chip[aria-pressed="true"],
+    button.speed-chip[aria-pressed="true"]:hover:not(:disabled),
+    button.speed-chip[aria-pressed="true"]:active:not(:disabled),
+    button.speed-chip[aria-pressed="true"]:focus-visible {
       background-color: var(--accent);
       color: var(--accent-fg);
     }
