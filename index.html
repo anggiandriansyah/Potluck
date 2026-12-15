@@ -2612,27 +2612,11 @@
         confettiAnimId = requestAnimationFrame(frame);
       }
 
-      async function commitSpinResult(pickedIndex) {
-        const spunAt = formatTimeNow();
-        let committedRecord = null;
-        const chosenCatId = appState.slots[pickedIndex];
-        const chosenCat = getCategoryById(chosenCatId) || { name: "Kategori", color: "#64748b" };
-
+      async function finalizeSpinAnimation(record, pickedIndex) {
         if (isAdminPreview) {
-          // Isolated sandbox: never write to Supabase, server API, or localStorage
           appState.slots.splice(pickedIndex, 1);
-          committedRecord = {
-            turnNumber: appState.assignments.length + 1,
-            deviceId: deviceId,
-            name: currentUserName,
-            categoryId: chosenCatId,
-            categoryName: chosenCat.name,
-            categoryColor: chosenCat.color,
-            spunAt: spunAt
-          };
-          appState.assignments.push(committedRecord);
-          myRecord = committedRecord;
-
+          appState.assignments.push(record);
+          myRecord = record;
           isSpinning = false;
           renderSpinUI();
           drawWheel();
@@ -2642,94 +2626,20 @@
           return;
         }
 
-        // 1) Primary: save to Supabase shared database
-        try {
-          const sbRes = await fetch(SUPABASE_URL + "/rest/v1/potloki_assignments", {
-            method: "POST",
-            headers: Object.assign({ "Prefer": "return=representation" }, SB_HEADERS),
-            body: JSON.stringify({
-              turn_number: appState.assignments.length + 1,
-              device_id: deviceId,
-              name: currentUserName,
-              category_id: chosenCatId,
-              category_name: chosenCat.name,
-              category_color: chosenCat.color,
-              spun_at: spunAt
-            })
-          });
-          if (sbRes.ok) {
-            const rows = await sbRes.json();
-            if (Array.isArray(rows) && rows[0]) {
-              const row = rows[0];
-              committedRecord = {
-                turnNumber: row.turn_number,
-                deviceId: row.device_id,
-                name: row.name,
-                categoryId: row.category_id,
-                categoryName: row.category_name,
-                categoryColor: row.category_color,
-                spunAt: row.spun_at
-              };
-              try {
-                appState = await fetchStateFromSupabase();
-              } catch (e) {
-                appState.slots.splice(pickedIndex, 1);
-                appState.assignments.push(committedRecord);
-              }
-            }
-          } else if (sbRes.status === 409) {
-            // Device already spun in Supabase
-            appState = await fetchStateFromSupabase();
-            committedRecord = appState.assignments.find(function (a) { return a.deviceId === deviceId; }) || null;
-          }
-        } catch (err) {
-          // Fall through to local server / localStorage fallback
-        }
-
-        // 2) Secondary: local server API fallback
-        if (!committedRecord) {
-          try {
-            const res = await fetch("/api/spin", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                deviceId: deviceId,
-                name: currentUserName,
-                pickedIndex: pickedIndex,
-                spunAt: spunAt
-              })
-            });
-            const data = await res.json();
-            if (res.ok && data.record) {
-              appState = data.state;
-              committedRecord = data.record;
-            } else if (data.existing) {
-              appState = data.state || appState;
-              committedRecord = data.existing;
-            }
-          } catch (err) {
-            // Fall through to offline fallback
-          }
-        }
-
-        if (!committedRecord) {
-          const catId = appState.slots.splice(pickedIndex, 1)[0];
-          const cat = getCategoryById(catId) || { name: "Kategori", color: "#64748b" };
-          committedRecord = {
-            turnNumber: appState.assignments.length + 1,
-            deviceId: deviceId,
-            name: currentUserName,
-            categoryId: catId,
-            categoryName: cat.name,
-            categoryColor: cat.color,
-            spunAt: spunAt
-          };
-          appState.assignments.push(committedRecord);
-        }
-
-        myRecord = committedRecord;
-        saveLocalFallbackState(appState);
+        myRecord = record;
         try { localStorage.setItem(STORAGE_MY_RECORD_KEY, JSON.stringify(myRecord)); } catch (e) {}
+
+        try {
+          appState = await fetchStateFromSupabase();
+          saveLocalFallbackState(appState);
+        } catch (err) {
+          if (appState && Array.isArray(appState.slots) && pickedIndex >= 0 && pickedIndex < appState.slots.length) {
+            appState.slots.splice(pickedIndex, 1);
+          }
+          if (appState && Array.isArray(appState.assignments)) {
+            appState.assignments.push(record);
+          }
+        }
 
         isSpinning = false;
         renderSpinUI();
@@ -2739,25 +2649,131 @@
         openWinnerModal(myRecord);
       }
 
-      function spinWheel() {
+      async function claimSpinOnServer() {
+        const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/potloki_claim_spin", {
+          method: "POST",
+          headers: SB_HEADERS,
+          body: JSON.stringify({
+            p_device_id: deviceId,
+            p_name: currentUserName,
+            p_spun_at: formatTimeNow()
+          })
+        });
+        if (!res.ok) {
+          throw new Error("Server error (" + res.status + ")");
+        }
+        return await res.json();
+      }
+
+      async function spinWheel() {
         if (isSpinning || myRecord || !appState || appState.slots.length === 0 || !ctx) return;
 
         ensureAudio();
+        isSpinning = true;
+        renderSpinUI();
+
+        let claimedRecord = null;
+        let targetIndex = -1;
+
+        if (isAdminPreview) {
+          const n = appState.slots.length;
+          targetIndex = Math.floor(randomUnit() * n);
+          const chosenCatId = appState.slots[targetIndex];
+          const chosenCat = getCategoryById(chosenCatId) || { name: "Kategori", color: "#64748b" };
+          claimedRecord = {
+            turnNumber: appState.assignments.length + 1,
+            deviceId: deviceId,
+            name: currentUserName,
+            categoryId: chosenCatId,
+            categoryName: chosenCat.name,
+            categoryColor: chosenCat.color,
+            spunAt: formatTimeNow()
+          };
+        } else {
+          spinSub.textContent = "Menghubungkan ke server...";
+          spinMain.textContent = "Mengamankan slot untuk " + currentUserName + "...";
+
+          let rpcResult = null;
+          try {
+            rpcResult = await claimSpinOnServer();
+          } catch (err) {
+            isSpinning = false;
+            spinSub.textContent = "Koneksi terganggu";
+            spinMain.textContent = "Gagal terhubung ke server. Periksa internet lalu coba putar lagi.";
+            renderSpinUI();
+            showPinErrorToast("Gagal terhubung ke server. Periksa koneksi internet lalu coba putar lagi.");
+            return;
+          }
+
+          if (!rpcResult || rpcResult.status === "error") {
+            isSpinning = false;
+            const errMsg = (rpcResult && rpcResult.message) ? rpcResult.message : "Gagal memproses spin. Silakan coba lagi.";
+            spinSub.textContent = "Spin belum tercatat";
+            spinMain.textContent = errMsg;
+            renderSpinUI();
+            showPinErrorToast(errMsg);
+            return;
+          }
+
+          if (rpcResult.status === "full") {
+            isSpinning = false;
+            await syncStateFromServer();
+            renderSpinUI();
+            drawWheel();
+            showPinErrorToast("Semua slot kategori sudah terisi penuh.");
+            return;
+          }
+
+          if (rpcResult.status === "already_spun" && rpcResult.record) {
+            myRecord = rpcResult.record;
+            try { localStorage.setItem(STORAGE_MY_RECORD_KEY, JSON.stringify(myRecord)); } catch (e) {}
+            isSpinning = false;
+            await syncStateFromServer();
+            renderSpinUI();
+            drawWheel();
+            updateEntryDeviceLockUI();
+            showPinErrorToast("Perangkat ini sudah melakukan spin sebelumnya.");
+            return;
+          }
+
+          if (rpcResult.status !== "ok" || !rpcResult.record) {
+            isSpinning = false;
+            renderSpinUI();
+            showPinErrorToast("Respon server tidak dikenali. Silakan coba putar lagi.");
+            return;
+          }
+
+          claimedRecord = rpcResult.record;
+
+          // Match a slice on the visible wheel for the server-confirmed winning category
+          const matchingIndices = [];
+          for (let i = 0; i < appState.slots.length; i++) {
+            if (appState.slots[i] === claimedRecord.categoryId) {
+              matchingIndices.push(i);
+            }
+          }
+          if (matchingIndices.length > 0) {
+            targetIndex = matchingIndices[Math.floor(randomUnit() * matchingIndices.length)];
+          } else {
+            // Local wheel was slightly stale; inject the winning slice so animation lands accurately
+            appState.slots.push(claimedRecord.categoryId);
+            targetIndex = appState.slots.length - 1;
+            drawWheel();
+          }
+        }
+
         const n = appState.slots.length;
-        const targetIndex = Math.floor(randomUnit() * n);
         const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         if (prefersReduced) {
           rotation = -(targetIndex + 0.5) * ((Math.PI * 2) / n);
           drawWheel();
-          commitSpinResult(targetIndex);
+          finalizeSpinAnimation(claimedRecord, targetIndex);
           return;
         }
 
-        isSpinning = true;
         spinSub.textContent = "Memutar roda untuk: " + currentUserName;
         spinMain.textContent = "Memulai putaran...";
-        renderSpinUI();
 
         const sliceAngle = (Math.PI * 2) / n;
         const offset = 0.22 + randomUnit() * 0.56;
@@ -2790,7 +2806,7 @@
             requestAnimationFrame(tick);
           } else {
             rotation = finalRotation % (Math.PI * 2);
-            commitSpinResult(targetIndex);
+            finalizeSpinAnimation(claimedRecord, targetIndex);
           }
         }
 
@@ -3328,6 +3344,17 @@
         await syncStateFromServer();
         if (myRecord) {
           showPinErrorToast("Perangkat ini sudah pernah spin (1x per perangkat).");
+          return;
+        }
+
+        // Duplicate name guard (case-insensitive) so two teammates don't collide on the table
+        const duplicateName = appState && Array.isArray(appState.assignments) && appState.assignments.some(function (a) {
+          return String(a.name || "").trim().toLowerCase() === nameVal.toLowerCase();
+        });
+        if (duplicateName) {
+          showPinErrorToast("Nama \"" + nameVal + "\" sudah terdaftar. Tambahkan inisial atau nama belakang agar tidak tertukar.");
+          entryName.focus();
+          entryName.select();
           return;
         }
 

@@ -438,8 +438,22 @@
         <p class="subtitle">19 anggota tim berkumpul makan siang di meja tengah kantor lalu lanjut tukar kado.</p>
       </div>
       <div class="header-actions">
-        <a class="link-btn" href="index.html">Kembali ke Spinwheel</a>
-        <button id="themeToggleBtn" type="button" aria-pressed="false">Mode Gelap</button>
+        <button id="themeToggleBtn" type="button" class="icon-btn" aria-pressed="false" aria-label="Ganti ke mode gelap" title="Mode gelap">
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -606,6 +620,8 @@
       const ctx = canvas.getContext("2d");
 
       const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeIconMoon = document.getElementById("themeIconMoon");
+      const themeIconSun = document.getElementById("themeIconSun");
       const playPauseBtn = document.getElementById("playPauseBtn");
       const playIcon = document.getElementById("playIcon");
       const pauseIcon = document.getElementById("pauseIcon");
@@ -960,12 +976,18 @@
         isDark = theme === "dark";
         if (isDark) {
           document.documentElement.setAttribute("data-theme", "dark");
-          themeToggleBtn.textContent = "Mode Terang";
           themeToggleBtn.setAttribute("aria-pressed", "true");
+          themeToggleBtn.setAttribute("aria-label", "Ganti ke mode terang");
+          themeToggleBtn.setAttribute("title", "Mode terang");
+          if (themeIconMoon) themeIconMoon.style.display = "none";
+          if (themeIconSun) themeIconSun.style.display = "block";
         } else {
           document.documentElement.removeAttribute("data-theme");
-          themeToggleBtn.textContent = "Mode Gelap";
           themeToggleBtn.setAttribute("aria-pressed", "false");
+          themeToggleBtn.setAttribute("aria-label", "Ganti ke mode gelap");
+          themeToggleBtn.setAttribute("title", "Mode gelap");
+          if (themeIconMoon) themeIconMoon.style.display = "block";
+          if (themeIconSun) themeIconSun.style.display = "none";
         }
       }
 

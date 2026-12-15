@@ -162,3 +162,111 @@ drop trigger if exists trg_potloki_check_quota on public.potloki_assignments;
 create trigger trg_potloki_check_quota
   before insert on public.potloki_assignments
   for each row execute function public.potloki_check_quota();
+
+-- RPC atomik untuk spin serentak (mencegah race condition & over-quota saat banyak user spin bersamaan)
+create or replace function public.potloki_claim_spin(
+  p_device_id text,
+  p_name text,
+  p_spun_at text
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  v_clean_device text := trim(coalesce(p_device_id, ''));
+  v_clean_name text := trim(coalesce(p_name, ''));
+  v_existing record;
+  v_cat record;
+  v_inserted record;
+  v_total_rem integer;
+  v_pick integer;
+  v_running integer := 0;
+begin
+  if char_length(v_clean_device) < 6 then
+    return jsonb_build_object('status', 'error', 'message', 'Device ID tidak valid.');
+  end if;
+  if char_length(v_clean_name) < 1 or char_length(v_clean_name) > 40 then
+    return jsonb_build_object('status', 'error', 'message', 'Nama harus 1 sampai 40 karakter.');
+  end if;
+
+  perform pg_advisory_xact_lock(704101);
+
+  select id, turn_number, device_id, name, category_id, category_name, category_color, spun_at
+    into v_existing
+  from public.potloki_assignments
+  where device_id = v_clean_device
+  limit 1;
+
+  if found then
+    return jsonb_build_object(
+      'status', 'already_spun',
+      'record', jsonb_build_object(
+        'turnNumber', v_existing.turn_number,
+        'deviceId', v_existing.device_id,
+        'name', v_existing.name,
+        'categoryId', v_existing.category_id,
+        'categoryName', v_existing.category_name,
+        'categoryColor', v_existing.category_color,
+        'spunAt', v_existing.spun_at
+      )
+    );
+  end if;
+
+  select coalesce(sum(greatest(0, c.quota - coalesce(u.cnt, 0))), 0)
+    into v_total_rem
+  from public.potloki_categories c
+  left join (
+    select category_id, count(*)::integer as cnt
+    from public.potloki_assignments
+    group by category_id
+  ) u on u.category_id = c.id;
+
+  if v_total_rem <= 0 then
+    return jsonb_build_object('status', 'full', 'message', 'Semua slot kategori sudah terisi penuh.');
+  end if;
+
+  v_pick := floor(random() * v_total_rem)::integer;
+
+  for v_cat in
+    select c.id, c.name, c.color, greatest(0, c.quota - coalesce(u.cnt, 0)) as rem
+    from public.potloki_categories c
+    left join (
+      select category_id, count(*)::integer as cnt
+      from public.potloki_assignments
+      group by category_id
+    ) u on u.category_id = c.id
+    where greatest(0, c.quota - coalesce(u.cnt, 0)) > 0
+    order by c.sort_order asc
+  loop
+    v_running := v_running + v_cat.rem;
+    if v_pick < v_running then
+      exit;
+    end if;
+  end loop;
+
+  insert into public.potloki_assignments (
+    turn_number, device_id, name, category_id, category_name, category_color, spun_at
+  ) values (
+    0, v_clean_device, v_clean_name, v_cat.id, v_cat.name, v_cat.color, coalesce(nullif(trim(p_spun_at), ''), to_char(now(), 'HH24:MI:SS'))
+  )
+  returning turn_number, device_id, name, category_id, category_name, category_color, spun_at
+  into v_inserted;
+
+  return jsonb_build_object(
+    'status', 'ok',
+    'record', jsonb_build_object(
+      'turnNumber', v_inserted.turn_number,
+      'deviceId', v_inserted.device_id,
+      'name', v_inserted.name,
+      'categoryId', v_inserted.category_id,
+      'categoryName', v_inserted.category_name,
+      'categoryColor', v_inserted.category_color,
+      'spunAt', v_inserted.spun_at
+    )
+  );
+end;
+$$;
+
+grant execute on function public.potloki_claim_spin(text, text, text) to anon, authenticated;
