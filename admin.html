@@ -630,20 +630,105 @@
     }
 
     .cat-row {
+      position: relative;
       display: grid;
       grid-template-columns: 44px minmax(0, 1fr) 88px 44px;
       gap: 8px;
       align-items: center;
     }
 
-    .cat-row input[type="color"] {
+    .color-picker-wrap {
+      position: relative;
       width: 44px;
       height: 44px;
+    }
+
+    .color-swatch-btn {
+      width: 44px;
+      height: 44px;
+      min-height: 44px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .color-swatch-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 3px;
+      display: block;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+    }
+
+    .color-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 40;
+      width: 236px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+    }
+
+    .color-swatches-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .color-opt {
+      width: 30px;
+      height: 30px;
+      min-height: 30px;
+      padding: 0;
+      border-radius: 5px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .color-opt.is-selected {
+      border-color: var(--text);
+      transform: scale(1.06);
+    }
+
+    .color-hex-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .color-hex-row input[type="text"] {
+      flex: 1 1 auto;
+      min-height: 34px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg);
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .color-hex-row input[type="color"] {
+      width: 34px;
+      height: 34px;
+      min-height: 34px;
       padding: 2px;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       background-color: var(--bg);
       cursor: pointer;
+      flex: 0 0 auto;
     }
 
     .cat-row input[type="text"],
@@ -1114,6 +1199,12 @@
         "Content-Type": "application/json"
       };
 
+      const PRESET_COLORS = [
+        "#0f766e", "#c2410c", "#b45309", "#9f1239", "#64748b", "#00529b",
+        "#15803d", "#0369a1", "#be123c", "#a16207", "#4338ca", "#0e7490",
+        "#ea580c", "#1d4ed8", "#047857", "#7c2d12", "#334155", "#9333ea"
+      ];
+
       let categories = [];
       let draftCategories = [];
       let assignments = [];
@@ -1522,18 +1613,111 @@
         settingsTotalText.textContent = "Total kuota: " + total + " slot";
       }
 
+      function closeAllColorPopovers() {
+        document.querySelectorAll(".color-popover").forEach(function (el) {
+          el.classList.add("hidden");
+        });
+      }
+
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".color-picker-wrap")) {
+          closeAllColorPopovers();
+        }
+      });
+
+      function buildColorPickerControl(initialColor, labelText, onColorChange) {
+        const wrap = document.createElement("div");
+        wrap.className = "color-picker-wrap";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "color-swatch-btn";
+        btn.setAttribute("aria-label", labelText);
+        btn.title = "Pilih warna";
+
+        const fill = document.createElement("span");
+        fill.className = "color-swatch-fill";
+        fill.style.backgroundColor = initialColor || "#64748b";
+        btn.appendChild(fill);
+
+        const pop = document.createElement("div");
+        pop.className = "color-popover hidden";
+
+        const grid = document.createElement("div");
+        grid.className = "color-swatches-grid";
+
+        const hexRow = document.createElement("div");
+        hexRow.className = "color-hex-row";
+
+        const hexInput = document.createElement("input");
+        hexInput.type = "text";
+        hexInput.maxLength = 7;
+        hexInput.value = initialColor || "#64748b";
+        hexInput.setAttribute("aria-label", "Kode warna hex");
+
+        const nativeInput = document.createElement("input");
+        nativeInput.type = "color";
+        nativeInput.value = /^#[0-9a-f]{6}$/i.test(initialColor || "") ? initialColor : "#64748b";
+        nativeInput.setAttribute("aria-label", "Pemilih warna sistem");
+
+        function applyColor(val) {
+          const clean = String(val || "").trim();
+          if (!/^#[0-9a-f]{6}$/i.test(clean)) return;
+          fill.style.backgroundColor = clean;
+          hexInput.value = clean;
+          nativeInput.value = clean;
+          grid.querySelectorAll(".color-opt").forEach(function (opt) {
+            opt.classList.toggle("is-selected", opt.dataset.color.toLowerCase() === clean.toLowerCase());
+          });
+          onColorChange(clean);
+        }
+
+        PRESET_COLORS.forEach(function (col) {
+          const opt = document.createElement("button");
+          opt.type = "button";
+          opt.className = "color-opt" + (col.toLowerCase() === String(initialColor || "").toLowerCase() ? " is-selected" : "");
+          opt.style.backgroundColor = col;
+          opt.dataset.color = col;
+          opt.setAttribute("aria-label", "Pilih warna " + col);
+          opt.addEventListener("click", function () {
+            applyColor(col);
+            pop.classList.add("hidden");
+          });
+          grid.appendChild(opt);
+        });
+
+        hexInput.addEventListener("input", function () {
+          const v = hexInput.value.trim();
+          if (/^#[0-9a-f]{6}$/i.test(v)) applyColor(v);
+        });
+        nativeInput.addEventListener("input", function () { applyColor(nativeInput.value); });
+        nativeInput.addEventListener("change", function () { applyColor(nativeInput.value); });
+
+        hexRow.appendChild(hexInput);
+        hexRow.appendChild(nativeInput);
+        pop.appendChild(grid);
+        pop.appendChild(hexRow);
+
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          const willOpen = pop.classList.contains("hidden");
+          closeAllColorPopovers();
+          if (willOpen) pop.classList.remove("hidden");
+        });
+
+        wrap.appendChild(btn);
+        wrap.appendChild(pop);
+        return wrap;
+      }
+
       function renderCategoryEditor() {
         categoryEditorList.innerHTML = "";
         draftCategories.forEach(function (cat, idx) {
           const row = document.createElement("div");
           row.className = "cat-row";
 
-          const colorInput = document.createElement("input");
-          colorInput.type = "color";
-          colorInput.value = cat.color || "#64748b";
-          colorInput.setAttribute("aria-label", "Warna " + cat.name);
-          colorInput.addEventListener("input", function () {
-            cat.color = colorInput.value;
+          const colorControl = buildColorPickerControl(cat.color || "#64748b", "Warna " + cat.name, function (nextColor) {
+            cat.color = nextColor;
           });
 
           const nameInput = document.createElement("input");
@@ -1572,7 +1756,7 @@
             renderCategoryEditor();
           });
 
-          row.appendChild(colorInput);
+          row.appendChild(colorControl);
           row.appendChild(nameInput);
           row.appendChild(quotaInput);
           row.appendChild(removeBtn);
