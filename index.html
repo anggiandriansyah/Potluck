@@ -407,7 +407,7 @@
       background-color: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 24px 20px;
+      padding: clamp(16px, 4vw, 24px) clamp(14px, 4vw, 20px);
       box-shadow: 0 4px 20px rgba(28, 25, 23, 0.07);
     }
 
@@ -564,6 +564,7 @@
     }
 
     .story-frame-wrap {
+      position: relative;
       width: 100%;
       border-radius: var(--radius-sm);
       overflow: hidden;
@@ -572,10 +573,63 @@
     #storyFrame {
       display: block;
       width: 100%;
-      aspect-ratio: 16 / 10.6;
-      min-height: 360px;
+      height: 310px;
       border: 0;
       background-color: transparent;
+    }
+
+    .story-zoom-close {
+      display: none;
+    }
+
+    .story-frame-wrap.is-zoomed {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      border-radius: 0;
+      background-color: #070a0f;
+      padding-top: max(12px, env(safe-area-inset-top, 0px));
+      padding-right: max(10px, env(safe-area-inset-right, 0px));
+      padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+      padding-left: max(10px, env(safe-area-inset-left, 0px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-frame-wrap.is-zoomed #storyFrame {
+      width: 100%;
+      height: 100% !important;
+      flex: 1 1 auto;
+    }
+
+    .story-frame-wrap.is-zoomed .story-zoom-close {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top, 0px));
+      right: max(12px, env(safe-area-inset-right, 0px));
+      z-index: 98;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background-color: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #f8fafc;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .story-frame-wrap.is-zoomed .story-zoom-close svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    body.story-zoom-lock {
+      overflow: hidden;
     }
 
     .gate-footer {
@@ -1391,8 +1445,17 @@
         </div>
       </div>
 
-      <div class="story-frame-wrap">
-        <iframe id="storyFrame" title="Story Animasi POTLOKI" width="960" height="636"></iframe>
+      <div id="storyFrameWrap" class="story-frame-wrap">
+        <button id="storyZoomCloseBtn" type="button" class="story-zoom-close" aria-label="Perkecil video (Zoom Out)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span>Zoom Out</span>
+        </button>
+        <iframe id="storyFrame" title="Story Animasi POTLOKI" allowfullscreen></iframe>
       </div>
 
       <div class="gate-footer">
@@ -1761,6 +1824,8 @@
 
       const stepStory = document.getElementById("stepStory");
       const storyGreeting = document.getElementById("storyGreeting");
+      const storyFrameWrap = document.getElementById("storyFrameWrap");
+      const storyZoomCloseBtn = document.getElementById("storyZoomCloseBtn");
       const storyFrame = document.getElementById("storyFrame");
       const storyGateNote = document.getElementById("storyGateNote");
       const toSpinBtn = document.getElementById("toSpinBtn");
@@ -3098,12 +3163,43 @@
         window.location.href = cleanUrl;
       });
 
+      let lastStoryFrameHeight = 310;
+
+      function setStoryZoomOverlay(zoomed) {
+        const active = Boolean(zoomed);
+        if (storyFrameWrap) storyFrameWrap.classList.toggle("is-zoomed", active);
+        document.body.classList.toggle("story-zoom-lock", active);
+        if (!active && storyFrame) {
+          storyFrame.style.height = lastStoryFrameHeight + "px";
+        }
+      }
+
+      if (storyZoomCloseBtn) {
+        storyZoomCloseBtn.addEventListener("click", function () {
+          setStoryZoomOverlay(false);
+          if (storyFrame && storyFrame.contentWindow) {
+            storyFrame.contentWindow.postMessage({ type: "POTLOKI_SET_ZOOM", zoomed: false }, "*");
+          }
+        });
+      }
+
       window.addEventListener("message", function (e) {
         if (!e.data || typeof e.data !== "object") return;
         if (e.data.type === "POTLOKI_STORY_ENDED") {
           storyUnlocked = true;
           toSpinBtn.disabled = false;
           storyGateNote.textContent = "Story selesai ditonton! Silakan klik Lanjutkan ke Spinwheel.";
+          setStoryZoomOverlay(false);
+          if (storyFrame && storyFrame.contentWindow) {
+            storyFrame.contentWindow.postMessage({ type: "POTLOKI_SET_ZOOM", zoomed: false }, "*");
+          }
+        } else if (e.data.type === "POTLOKI_STORY_HEIGHT" && typeof e.data.height === "number" && e.data.height > 80) {
+          lastStoryFrameHeight = Math.ceil(e.data.height) + 4;
+          if (!storyFrameWrap || !storyFrameWrap.classList.contains("is-zoomed")) {
+            storyFrame.style.height = lastStoryFrameHeight + "px";
+          }
+        } else if (e.data.type === "POTLOKI_STORY_ZOOM") {
+          setStoryZoomOverlay(Boolean(e.data.zoomed));
         }
       });
 
@@ -3186,7 +3282,12 @@
       });
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
-          if (!waGroupModal.classList.contains("hidden")) closeWaModal();
+          if (storyFrameWrap && storyFrameWrap.classList.contains("is-zoomed")) {
+            setStoryZoomOverlay(false);
+            if (storyFrame && storyFrame.contentWindow) {
+              storyFrame.contentWindow.postMessage({ type: "POTLOKI_SET_ZOOM", zoomed: false }, "*");
+            }
+          } else if (!waGroupModal.classList.contains("hidden")) closeWaModal();
           else if (!winnerModal.classList.contains("hidden")) closeWinnerModal();
         }
       });

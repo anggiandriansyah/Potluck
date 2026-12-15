@@ -310,6 +310,12 @@
       display: none;
     }
 
+    html:has(body.is-embedded),
+    body.is-embedded {
+      min-height: 0;
+      background-color: transparent;
+    }
+
     .is-embedded .page {
       max-width: none;
       padding: 0;
@@ -320,6 +326,67 @@
       box-shadow: none;
       padding: 0;
       background-color: transparent;
+    }
+
+    /* YouTube-style Zoom In / Full-Viewport Theater Mode (iOS & Android safe) */
+    body.is-zoomed {
+      min-height: 100dvh;
+      background-color: #070a0f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.is-zoomed .page {
+      width: 100%;
+      max-width: 100%;
+      padding: 8px;
+    }
+
+    body.is-zoomed .stage-panel {
+      width: 100%;
+      background-color: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+    }
+
+    body.is-zoomed .canvas-frame {
+      width: 100%;
+      max-height: calc(100dvh - 132px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #000000;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    body.is-zoomed #storyCanvas {
+      width: 100%;
+      height: auto;
+      max-height: calc(100dvh - 134px);
+      object-fit: contain;
+    }
+
+    body.is-zoomed .player-bar {
+      background-color: rgba(20, 24, 32, 0.92);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #f1f5f9;
+    }
+
+    body.is-zoomed .time-readout {
+      color: #cbd5e1;
+    }
+
+    body.is-zoomed .icon-btn:not(.icon-btn-primary),
+    body.is-zoomed .speed-group {
+      background-color: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+    }
+
+    body.is-zoomed .speed-chip:not([aria-pressed="true"]) {
+      color: #e2e8f0;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -395,6 +462,21 @@
           <button type="button" class="speed-chip" data-speed="1.5" aria-pressed="false">1.5x</button>
           <button type="button" class="speed-chip" data-speed="2" aria-pressed="false">2x</button>
         </div>
+
+        <button id="zoomToggleBtn" type="button" class="icon-btn" aria-label="Perbesar video" aria-pressed="false" title="Perbesar video (Zoom In)">
+          <svg id="zoomInIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <svg id="zoomOutIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
       </div>
     </section>
   </main>
@@ -1613,8 +1695,58 @@
 
       themeToggleBtn.addEventListener("click", toggleTheme);
 
+      const zoomToggleBtn = document.getElementById("zoomToggleBtn");
+      const zoomInIcon = document.getElementById("zoomInIcon");
+      const zoomOutIcon = document.getElementById("zoomOutIcon");
+      const stagePanel = document.querySelector(".stage-panel");
+      let isZoomed = false;
+
+      function syncZoomUI() {
+        document.body.classList.toggle("is-zoomed", isZoomed);
+        if (zoomToggleBtn) {
+          zoomToggleBtn.setAttribute("aria-pressed", isZoomed ? "true" : "false");
+          zoomToggleBtn.setAttribute("aria-label", isZoomed ? "Perkecil video" : "Perbesar video");
+          zoomToggleBtn.setAttribute("title", isZoomed ? "Perkecil video (Zoom Out)" : "Perbesar video (Zoom In)");
+        }
+        if (zoomInIcon) zoomInIcon.style.display = isZoomed ? "none" : "block";
+        if (zoomOutIcon) zoomOutIcon.style.display = isZoomed ? "block" : "none";
+      }
+
+      function setZoomed(next) {
+        isZoomed = Boolean(next);
+        syncZoomUI();
+        if (isEmbedded && window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "POTLOKI_STORY_ZOOM", zoomed: isZoomed }, "*");
+        }
+        if (!isZoomed) {
+          setTimeout(notifyParentHeight, 60);
+        }
+      }
+
+      if (zoomToggleBtn) {
+        zoomToggleBtn.addEventListener("click", function () {
+          setZoomed(!isZoomed);
+        });
+      }
+
+      function notifyParentHeight() {
+        if (!isEmbedded || isZoomed || !stagePanel || !window.parent || window.parent === window) return;
+        const h = Math.ceil(stagePanel.getBoundingClientRect().height);
+        if (h > 80) {
+          window.parent.postMessage({ type: "POTLOKI_STORY_HEIGHT", height: h }, "*");
+        }
+      }
+
       if (isEmbedded) {
         document.body.classList.add("is-embedded");
+        if (typeof ResizeObserver !== "undefined" && stagePanel) {
+          const ro = new ResizeObserver(notifyParentHeight);
+          ro.observe(stagePanel);
+        }
+        window.addEventListener("resize", notifyParentHeight);
+        window.addEventListener("load", notifyParentHeight);
+        setTimeout(notifyParentHeight, 80);
+        setTimeout(notifyParentHeight, 300);
       }
 
       window.addEventListener("message", function (e) {
@@ -1625,6 +1757,12 @@
         } else if (e.data.type === "POTLOKI_PAUSE") {
           isPlaying = false;
           syncPlayPauseUI();
+        } else if (e.data.type === "POTLOKI_SET_ZOOM") {
+          isZoomed = Boolean(e.data.zoomed);
+          syncZoomUI();
+          if (!isZoomed) setTimeout(notifyParentHeight, 60);
+        } else if (e.data.type === "POTLOKI_REQUEST_HEIGHT") {
+          notifyParentHeight();
         }
       });
 
