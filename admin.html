@@ -132,37 +132,43 @@
       right: 0;
       bottom: 0;
       width: 100%;
-      height: clamp(160px, 34dvh, 360px);
+      height: clamp(110px, 18dvh, 165px);
       display: block;
     }
 
     .scene-tower {
       position: absolute;
-      left: clamp(6px, 2.2vw, 44px);
+      left: clamp(8px, 3vw, 24px);
       bottom: 0;
-      height: clamp(230px, 42dvh, 340px);
+      height: clamp(165px, 25dvh, 225px);
       width: auto;
       display: block;
-      opacity: 0.88;
+      opacity: 0.94;
     }
 
     .scene-lift {
       position: absolute;
-      right: clamp(6px, 2.2vw, 44px);
+      right: clamp(8px, 3vw, 24px);
       bottom: 0;
-      height: clamp(210px, 38dvh, 320px);
+      height: clamp(150px, 23dvh, 210px);
       width: auto;
       display: block;
-      opacity: 0.88;
+      opacity: 0.94;
     }
 
-    @media (min-width: 640px) {
+    @media (min-width: 900px) {
+      .scene-skyline {
+        height: clamp(180px, 34dvh, 360px);
+      }
+
       .scene-tower {
+        left: clamp(12px, 2.5vw, 44px);
         height: clamp(380px, 68dvh, 640px);
         opacity: 0.96;
       }
 
       .scene-lift {
+        right: clamp(12px, 2.5vw, 44px);
         height: clamp(350px, 62dvh, 590px);
         opacity: 0.96;
       }
