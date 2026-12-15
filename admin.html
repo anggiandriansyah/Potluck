@@ -911,6 +911,126 @@
       width: 100%;
     }
 
+    /* Custom Delete Confirmation Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background-color: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+      animation: modalPop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .modal-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-icon svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.125rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-desc {
+      margin: 0 0 14px;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .modal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--surface-alt);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-actions button {
+      flex: 1 1 0;
+    }
+
+    .btn-danger-solid {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .btn-danger-solid {
+      background-color: #e11d48;
+      border-color: #e11d48;
+      color: #ffffff;
+    }
+
+    .btn-danger-solid:hover:not(:disabled) {
+      opacity: 0.9;
+      background-color: var(--danger);
+    }
+
+    [data-theme="dark"] .btn-danger-solid:hover:not(:disabled) {
+      background-color: #e11d48;
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: scale(0.94) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal-card {
+        animation: none;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       button,
       .btn-link,
@@ -1183,6 +1303,31 @@
     </div>
   </main>
 
+  <!-- CUSTOM DELETE CONFIRMATION MODAL -->
+  <div id="deleteConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6"></path>
+          <path d="M14 11v6"></path>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>
+      </div>
+      <h2 id="deleteModalTitle" class="modal-title">Hapus Data Peserta?</h2>
+      <p id="deleteModalDesc" class="modal-desc">Perangkat peserta ini akan bisa memutar spinwheel ulang setelah data dihapus.</p>
+      <div class="modal-pill">
+        <span id="deleteModalDot" class="dot"></span>
+        <span id="deleteModalTarget"></span>
+      </div>
+      <div class="modal-actions">
+        <button id="deleteCancelBtn" type="button">Batal</button>
+        <button id="deleteConfirmBtn" type="button" class="btn-danger-solid">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const SUPABASE_URL = "https://bpyamvvupkqffbymnnfx.supabase.co";
@@ -1258,6 +1403,12 @@
       const saveCategoriesBtn = document.getElementById("saveCategoriesBtn");
 
       const userUrlText = document.getElementById("userUrlText");
+      const deleteConfirmModal = document.getElementById("deleteConfirmModal");
+      const deleteModalDot = document.getElementById("deleteModalDot");
+      const deleteModalTarget = document.getElementById("deleteModalTarget");
+      const deleteCancelBtn = document.getElementById("deleteCancelBtn");
+      const deleteConfirmBtn = document.getElementById("deleteConfirmBtn");
+      let pendingDelete = null;
 
       function showBanner(msg, type) {
         statusBanner.textContent = msg;
@@ -1584,11 +1735,34 @@
         });
       }
 
-      async function handleDeleteAssignment(entry, btn) {
-        const ok = window.confirm("Hapus data spin untuk " + entry.name + " (" + entry.category_name + ")? Perangkat ini bisa spin ulang setelah dihapus.");
-        if (!ok) return;
+      function openDeleteModal(entry, btn) {
+        pendingDelete = { entry: entry, btn: btn };
+        deleteModalDot.style.backgroundColor = entry.category_color || "#64748b";
+        deleteModalTarget.textContent = entry.name + " (" + entry.category_name + ")";
+        deleteConfirmBtn.disabled = false;
+        deleteConfirmBtn.textContent = "Ya, Hapus";
+        deleteConfirmModal.classList.remove("hidden");
+        deleteCancelBtn.focus();
+      }
 
-        btn.disabled = true;
+      function closeDeleteModal() {
+        deleteConfirmModal.classList.add("hidden");
+        pendingDelete = null;
+      }
+
+      function handleDeleteAssignment(entry, btn) {
+        openDeleteModal(entry, btn);
+      }
+
+      async function confirmDeleteAssignment() {
+        if (!pendingDelete) return;
+        const entry = pendingDelete.entry;
+        const rowBtn = pendingDelete.btn;
+
+        deleteConfirmBtn.disabled = true;
+        deleteConfirmBtn.textContent = "Menghapus...";
+        if (rowBtn) rowBtn.disabled = true;
+
         try {
           const res = await fetch(SUPABASE_URL + "/rest/v1/potloki_assignments?id=eq." + encodeURIComponent(entry.id), {
             method: "DELETE",
@@ -1600,13 +1774,26 @@
             }
             throw new Error("Status " + res.status);
           }
+          closeDeleteModal();
           showBanner("Data " + entry.name + " berhasil dihapus.", "success");
           await loadData(false);
         } catch (err) {
+          closeDeleteModal();
           showBanner("Gagal menghapus peserta: " + err.message, "error");
-          btn.disabled = false;
+          if (rowBtn) rowBtn.disabled = false;
         }
       }
+
+      deleteCancelBtn.addEventListener("click", closeDeleteModal);
+      deleteConfirmBtn.addEventListener("click", confirmDeleteAssignment);
+      deleteConfirmModal.addEventListener("click", function (e) {
+        if (e.target === deleteConfirmModal) closeDeleteModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !deleteConfirmModal.classList.contains("hidden")) {
+          closeDeleteModal();
+        }
+      });
 
       function updateSettingsTotal() {
         const total = draftCategories.reduce(function (sum, c) { return sum + (Number(c.quota) || 0); }, 0);
