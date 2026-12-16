@@ -361,9 +361,22 @@
     body.is-zoomed {
       min-height: 100dvh;
       background-color: #070a0f;
+      color: #f8fafc;
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    body.is-zoomed .site-header {
+      border-bottom-color: rgba(255, 255, 255, 0.18);
+    }
+
+    body.is-zoomed h1 {
+      color: #f8fafc;
+    }
+
+    body.is-zoomed .subtitle {
+      color: #cbd5e1;
     }
 
     body.is-zoomed .page {
