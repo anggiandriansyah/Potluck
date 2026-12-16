@@ -603,14 +603,6 @@
       const roomCacheCtx = roomCacheCanvas.getContext("2d");
       let roomCacheTheme = null;
       let roomCacheDirty = true;
-
-      // Load 2 mascot portraits for the wide hanging wall frame
-      const wallMascotLeft = new Image();
-      wallMascotLeft.src = "assets/brimo-junior.jpg";
-      const wallMascotRight = new Image();
-      wallMascotRight.src = "assets/mascot-lens.png";
-      wallMascotLeft.onload = function () { roomCacheDirty = true; if (typeof renderAtTime === "function") renderAtTime(elapsed); };
-      wallMascotRight.onload = function () { roomCacheDirty = true; if (typeof renderAtTime === "function") renderAtTime(elapsed); };
       const FEMALE_TOPS = ["#be123c", "#a21caf", "#db2777", "#0d9488", "#d97706", "#e11d48"];
       const FEMALE_SKIRTS = ["#4c1d95", "#1e293b", "#831843", "#134e4a", "#78350f", "#312e81"];
       const HIJAB_COLORS = ["#f59e0b", "#0d9488", "#fda4af", "#c084fc"];
@@ -1185,28 +1177,19 @@
         drawPlant(300, 154, t);
       }
 
-      function drawImageContainedOn(targetCtx, img, dx, dy, dw, dh) {
-        if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) return false;
-        const scale = Math.min(dw / img.naturalWidth, dh / img.naturalHeight);
-        const rw = img.naturalWidth * scale;
-        const rh = img.naturalHeight * scale;
-        const rx = dx + (dw - rw) / 2;
-        const ry = dy + (dh - rh) / 2;
-        targetCtx.drawImage(img, rx, ry, rw, rh);
-        return true;
-      }
-
       function drawWallMascotFrameOn(targetCtx) {
         function rPx(x, y, w, h, color) {
           targetCtx.fillStyle = color;
           targetCtx.fillRect(Math.round(x) * PX, Math.round(y) * PX, Math.round(w) * PX, Math.round(h) * PX);
         }
 
+        // Wide gallery double-portrait frame on the north wall (virtual x=150..236, y=4..35)
         const fx = 150;
         const fy = 4;
         const fw = 86;
         const fh = 31;
 
+        // Hanging brass nail & cord
         rPx(fx + 42, fy - 3, 2, 2, "#b45309");
         targetCtx.strokeStyle = isDark ? "#a8a29e" : "#78716c";
         targetCtx.lineWidth = 1.5;
@@ -1217,26 +1200,82 @@
         targetCtx.lineTo((fx + 60) * PX, fy * PX);
         targetCtx.stroke();
 
+        // Drop shadow behind frame
         targetCtx.fillStyle = "rgba(0, 0, 0, 0.18)";
         targetCtx.fillRect((fx + 1) * PX, (fy + 1) * PX, fw * PX, fh * PX);
 
+        // Outer walnut frame, gold inner trim, soft sky-white gallery mat
         rPx(fx, fy, fw, fh, isDark ? "#3f2714" : "#5c3a21");
         rPx(fx + 2, fy + 2, fw - 4, fh - 4, "#d4a24c");
-        rPx(fx + 3, fy + 3, fw - 6, fh - 6, "#ffffff");
-        rPx(fx + 42, fy + 3, 2, fh - 6, "#e2e8f0");
+        rPx(fx + 3, fy + 3, fw - 6, fh - 6, "#f8fafc");
+        rPx(fx + 42, fy + 3, 2, fh - 6, "#cbd5e1");
 
-        const leftDrawn = drawImageContainedOn(targetCtx, wallMascotLeft, (fx + 4) * PX, (fy + 4) * PX, 37 * PX, (fh - 8) * PX);
-        if (!leftDrawn) {
-          rPx(fx + 16, fy + 8, 12, 14, "#e2e8f0");
-          rPx(fx + 15, fy + 7, 14, 4, "#1d4ed8");
-          rPx(fx + 28, fy + 5, 1, 5, "#f97316");
-        }
+        // === LEFT PIXEL CHARACTER: BRImo Junior Robot ===
+        const bx = fx + 22;
+        const by = fy + 24;
+        // Yellow pixel sparkles on left
+        rPx(bx - 13, by - 11, 2, 2, "#facc15");
+        rPx(bx - 10, by - 7, 1, 1, "#f59e0b");
+        // Orange antenna on right headphone
+        rPx(bx + 7, by - 19, 2, 2, "#f37021");
+        rPx(bx + 7, by - 17, 1, 5, "#fb923c");
+        // Blue headphone arc
+        rPx(bx - 6, by - 16, 12, 2, "#00529b");
+        rPx(bx - 8, by - 14, 2, 5, "#00529b");
+        rPx(bx + 6, by - 14, 2, 5, "#00529b");
+        // Orange-striped earcups
+        rPx(bx - 9, by - 13, 1, 4, "#f37021");
+        rPx(bx + 8, by - 13, 1, 4, "#f37021");
+        // Round white robot head
+        rPx(bx - 6, by - 14, 12, 8, "#ffffff");
+        rPx(bx - 6, by - 7, 12, 1, "#e2e8f0");
+        // Happy ^ ^ blue eyes, rosy cheeks & cheerful smile
+        rPx(bx - 4, by - 12, 2, 1, "#00529b");
+        rPx(bx + 2, by - 12, 2, 1, "#00529b");
+        rPx(bx - 5, by - 10, 2, 1, "#fb7185");
+        rPx(bx + 3, by - 10, 2, 1, "#fb7185");
+        rPx(bx - 2, by - 10, 4, 2, "#e11d48");
+        // White robot torso + blue shoulder accents & mini BRI dot
+        rPx(bx - 5, by - 6, 10, 7, "#ffffff");
+        rPx(bx - 6, by - 6, 2, 2, "#00529b");
+        rPx(bx + 4, by - 6, 2, 2, "#00529b");
+        rPx(bx - 3, by - 3, 4, 1, "#00529b");
+        rPx(bx + 1, by - 3, 2, 1, "#f37021");
+        // Feet with blue soles
+        rPx(bx - 4, by + 1, 3, 2, "#00529b");
+        rPx(bx + 1, by + 1, 3, 2, "#00529b");
+        // Thumbs-up arm on left
+        rPx(bx - 8, by - 5, 3, 3, "#e2e8f0");
+        rPx(bx - 8, by - 7, 2, 2, "#ffffff");
 
-        const rightDrawn = drawImageContainedOn(targetCtx, wallMascotRight, (fx + 45) * PX, (fy + 4) * PX, 37 * PX, (fh - 8) * PX);
-        if (!rightDrawn) {
-          rPx(fx + 56, fy + 8, 14, 14, "#38bdf8");
-          rPx(fx + 62, fy + 11, 6, 6, "#22c55e");
-        }
+        // === RIGHT PIXEL CHARACTER: Blue Magnifying-Glass Mascot ===
+        const mx = fx + 64;
+        const my = fy + 24;
+        // Yellow starburst top-left & pink asterisk right
+        rPx(mx - 12, my - 16, 3, 3, "#facc15");
+        rPx(mx + 10, my - 12, 3, 1, "#f472b6");
+        rPx(mx + 11, my - 13, 1, 3, "#f472b6");
+        rPx(mx - 12, my - 6, 2, 1, "#38bdf8");
+        // Rounded sky-blue square body with dark-blue outline
+        rPx(mx - 8, my - 15, 16, 16, "#00529b");
+        rPx(mx - 7, my - 14, 14, 14, "#7dd3fc");
+        // Left white eye + pupil
+        rPx(mx - 5, my - 11, 3, 4, "#ffffff");
+        rPx(mx - 4, my - 9, 1, 2, "#1e293b");
+        // Cute dark smile
+        rPx(mx - 3, my - 5, 4, 2, "#334155");
+        // Green magnifying glass over right eye
+        rPx(mx - 1, my - 13, 8, 8, "#16a34a");
+        rPx(mx, my - 12, 6, 6, "#bae6fd");
+        // Magnified big white eye + pupil inside lens
+        rPx(mx + 1, my - 11, 4, 4, "#ffffff");
+        rPx(mx + 2, my - 9, 2, 2, "#475569");
+        // Crisp white shine glint on lens
+        rPx(mx + 5, my - 11, 1, 1, "#ffffff");
+        // Diagonal dark handle of magnifying glass
+        rPx(mx + 6, my - 6, 2, 2, "#334155");
+        rPx(mx + 8, my - 4, 2, 2, "#334155");
+        rPx(mx + 9, my - 2, 2, 2, "#1e293b");
       }
 
       // Cute pixel-art Orange Tabby Cat ("Kucing Oren") with 5 animated states:
