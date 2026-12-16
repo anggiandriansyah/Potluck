@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2300529b'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='18' font-weight='800'%3EP%3C/text%3E%3C/svg%3E" />
-  <title>Story Animasi Potluck dan Tukar Kado (19 Orang)</title>
+  <title>Story Animasi Potluck dan Tukar Kado (21 Orang)</title>
   <style>
     :root {
       --bg: #faf8f5;
@@ -435,7 +435,7 @@
     <header class="site-header">
       <div class="header-text">
         <h1>Story Animasi Potluck dan Tukar Kado</h1>
-        <p class="subtitle">19 anggota tim berkumpul makan siang di meja tengah kantor lalu lanjut tukar kado.</p>
+        <p class="subtitle">21 anggota tim berkumpul makan siang di meja tengah kantor lalu lanjut tukar kado.</p>
       </div>
       <div class="header-actions">
         <button id="themeToggleBtn" type="button" class="icon-btn" aria-pressed="false" aria-label="Ganti ke mode gelap" title="Mode gelap">
@@ -457,9 +457,9 @@
       </div>
     </header>
 
-    <section class="stage-panel" aria-label="Pemutar animasi story potluck 19 orang">
+    <section class="stage-panel" aria-label="Pemutar animasi story potluck 21 orang">
       <div id="canvasFrame" class="canvas-frame" title="Klik layar untuk putar atau jeda">
-        <canvas id="storyCanvas" width="960" height="540" aria-label="Animasi pixel 19 anggota tim kantor makan siang potluck dan tukar kado"></canvas>
+        <canvas id="storyCanvas" width="960" height="540" aria-label="Animasi pixel 21 anggota tim kantor makan siang potluck dan tukar kado"></canvas>
       </div>
 
       <!-- Unified Player Bar: Play/Pause, Repeat, Scrubber, Time, Speed 1x/1.5x/2x -->
@@ -535,7 +535,7 @@
       const PX = 3;
       const TOTAL_DURATION = 48;
 
-      // Exact 19 team members (13 male, 6 female), interleaved nicely around the banquet table
+      // Exact 21 team members (13 male, 8 female), interleaved nicely around the banquet table
       const TEAM_ROSTER = [
         { name: "Deni", gender: "M", dish: "lauk" },
         { name: "Janah", gender: "F", dish: "karbo", hijab: true },
@@ -546,50 +546,52 @@
         { name: "Midy", gender: "M", dish: "lauk" },
         { name: "Enja", gender: "F", dish: "camilan", hijab: false },
         { name: "Agus", gender: "M", dish: "karbo" },
+        { name: "Wida", gender: "F", dish: "lauk", hijab: true },
         { name: "Kenai", gender: "M", dish: "lauk" },
         { name: "Veny", gender: "F", dish: "dessert", hijab: false },
         { name: "Fauzi", gender: "M", dish: "lauk" },
         { name: "Rizco", gender: "M", dish: "camilan" },
         { name: "Tanjung", gender: "F", dish: "karbo", hijab: true },
         { name: "Adiet", gender: "M", dish: "lauk" },
+        { name: "Valina", gender: "F", dish: "minum", hijab: false },
         { name: "Ariadi", gender: "M", dish: "minum" },
         { name: "Resti", gender: "F", dish: "dessert", hijab: true },
         { name: "Angga", gender: "M", dish: "lauk" },
         { name: "Arfan", gender: "M", dish: "camilan" }
       ];
 
-      // 19 seats around the large center table (virtual 320x180 coords: table x=58..262, y=78..108)
+      // 21 seats around the large center table (virtual 320x180 coords: table x=58..262, y=78..108)
       const SEATS = [
-        // Top side of table: 8 seats
-        { x: 70, y: 71 }, { x: 95, y: 71 }, { x: 120, y: 71 }, { x: 145, y: 71 },
-        { x: 170, y: 71 }, { x: 195, y: 71 }, { x: 220, y: 71 }, { x: 245, y: 71 },
+        // Top side of table: 9 seats
+        { x: 66, y: 71 }, { x: 89, y: 71 }, { x: 112, y: 71 }, { x: 135, y: 71 }, { x: 158, y: 71 },
+        { x: 181, y: 71 }, { x: 204, y: 71 }, { x: 227, y: 71 }, { x: 250, y: 71 },
         // Bottom side of table: 8 seats
         { x: 70, y: 120 }, { x: 95, y: 120 }, { x: 120, y: 120 }, { x: 145, y: 120 },
         { x: 170, y: 120 }, { x: 195, y: 120 }, { x: 220, y: 120 }, { x: 245, y: 120 },
         // Left side: 2 seats
         { x: 46, y: 86 }, { x: 46, y: 106 },
-        // Right side: 1 seat
-        { x: 274, y: 96 }
+        // Right side: 2 seats
+        { x: 274, y: 86 }, { x: 274, y: 106 }
       ];
 
-      // 19 dish positions on the table surface (virtual coords)
+      // 21 dish positions on the table surface (virtual coords)
       const DISH_SPOTS = [
-        { x: 70, y: 84 }, { x: 95, y: 84 }, { x: 120, y: 84 }, { x: 145, y: 84 },
-        { x: 170, y: 84 }, { x: 195, y: 84 }, { x: 220, y: 84 }, { x: 245, y: 84 },
+        { x: 66, y: 84 }, { x: 89, y: 84 }, { x: 112, y: 84 }, { x: 135, y: 84 }, { x: 158, y: 84 },
+        { x: 181, y: 84 }, { x: 204, y: 84 }, { x: 227, y: 84 }, { x: 250, y: 84 },
         { x: 70, y: 101 }, { x: 95, y: 101 }, { x: 120, y: 101 }, { x: 145, y: 101 },
         { x: 170, y: 101 }, { x: 195, y: 101 }, { x: 220, y: 101 }, { x: 245, y: 101 },
         { x: 61, y: 88 }, { x: 61, y: 98 },
-        { x: 256, y: 93 }
+        { x: 256, y: 88 }, { x: 256, y: 98 }
       ];
 
-      // 19 staggered photo spots (10 back row behind table, 9 front row in front of table)
+      // 21 staggered photo spots (11 back row behind table, 10 front row in front of table)
       const PHOTO_SPOTS = [
-        // Back row (10)
-        { x: 64, y: 69 }, { x: 86, y: 67 }, { x: 108, y: 69 }, { x: 130, y: 67 }, { x: 152, y: 69 },
-        { x: 174, y: 67 }, { x: 196, y: 69 }, { x: 218, y: 67 }, { x: 240, y: 69 }, { x: 260, y: 67 },
-        // Front row (9)
-        { x: 74, y: 123 }, { x: 96, y: 127 }, { x: 118, y: 123 }, { x: 140, y: 127 }, { x: 162, y: 123 },
-        { x: 184, y: 127 }, { x: 206, y: 123 }, { x: 228, y: 127 }, { x: 250, y: 123 }
+        // Back row (11)
+        { x: 56, y: 69 }, { x: 77, y: 67 }, { x: 98, y: 69 }, { x: 119, y: 67 }, { x: 140, y: 69 },
+        { x: 161, y: 67 }, { x: 182, y: 69 }, { x: 203, y: 67 }, { x: 224, y: 69 }, { x: 245, y: 67 }, { x: 266, y: 69 },
+        // Front row (10)
+        { x: 66, y: 123 }, { x: 87, y: 127 }, { x: 108, y: 123 }, { x: 129, y: 127 }, { x: 150, y: 123 },
+        { x: 171, y: 127 }, { x: 192, y: 123 }, { x: 213, y: 127 }, { x: 234, y: 123 }, { x: 255, y: 127 }
       ];
 
       const MALE_SHIRTS = ["#1d4ed8", "#0f766e", "#c2410c", "#334155", "#047857", "#b45309", "#4338ca", "#7c2d12", "#1e40af", "#15803d", "#9a3412", "#374151", "#0369a1"];
@@ -723,10 +725,10 @@
           dishY: dishSpot.y,
           photoX: photoSpot.x,
           photoY: photoSpot.y,
-          arriveStart: idx * 0.42,
+          arriveStart: idx * 0.38,
           arriveDur: 3.2,
-          // Derangement partner (+7 mod 19, coprime so everyone exchanges cleanly across the table!)
-          partnerIdx: (idx + 7) % TEAM_ROSTER.length
+          // Derangement partner (+8 mod 21, coprime so everyone exchanges cleanly across the table!)
+          partnerIdx: (idx + 8) % TEAM_ROSTER.length
         };
       });
 
@@ -1050,7 +1052,7 @@
         if (t < 11.5) {
           return {
             clock: "12:00 WIB",
-            text: "Jam 12.00 WIB. Ke-19 anggota tim berdatangan ke meja tengah kantor membawa hidangan potluck masing-masing."
+            text: "Jam 12.00 WIB. Ke-21 anggota tim berdatangan ke meja tengah kantor membawa hidangan potluck masing-masing."
           };
         }
         if (t < 24) {
@@ -1073,7 +1075,7 @@
         }
         return {
           clock: "13:25 WIB",
-          text: "Setelah semua membuka kado baru, 19 anggota tim berkumpul di meja tengah untuk foto bareng!"
+          text: "Setelah semua membuka kado baru, 21 anggota tim berkumpul di meja tengah untuk foto bareng!"
         };
       }
 
