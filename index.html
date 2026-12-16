@@ -1679,7 +1679,7 @@
             <span class="terms-num">6</span>
             <div>
               <span class="terms-item-title">Tukar kado minimal Rp35.000</span>
-              <span class="terms-item-desc">Kado minimal seharga Rp35.000 dan wajib berupa barang yang <span class="terms-highlight">bermanfaat</span>.</span>
+              <span class="terms-item-desc">Kado minimal seharga Rp35.000 dan wajib berupa barang yang <span class="terms-highlight">bermanfaat</span> serta bukan merupakan makanan ataupun minuman.</span>
             </div>
           </li>
           <li>
@@ -2963,7 +2963,7 @@
           "3. Jujur dan tanpa kecurangan: proses undian berjalan adil tanpa manipulasi dalam bentuk apa pun.",
           "4. Hasil bersifat final: kategori makanan yang sudah didapat tidak dapat ditukar dengan peserta lain.",
           "5. Menu potluck minimal Rp50.000: menu makanan atau minuman yang dibawa minimal seharga Rp50.000.",
-          "6. Tukar kado minimal Rp35.000: wajib berupa barang yang BERMANFAAT.",
+          "6. Tukar kado minimal Rp35.000: wajib berupa barang yang BERMANFAAT dan bukan merupakan makanan ataupun minuman.",
           "7. Bungkus & kumpul kado: dibungkus kertas kopi atau sampul buku cokelat, dikumpulkan sebelum acara dimulai.",
           "8. Wajib gabung grup WhatsApp: setelah spinwheel, peserta wajib masuk ke grup POTLOKI."
         ];
@@ -2973,11 +2973,11 @@
           if (idx === 5) {
             c.fillStyle = "#fff7ed";
             c.beginPath();
-            c.roundRect(88, y - 24, 904, 42, 8);
+            c.roundRect(88, y - 24, 904, 68, 8);
             c.fill();
             c.fillStyle = "#c2410c";
             c.font = "700 22px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
-            y = drawWrappedCanvasText(c, r, 96, y + 4, 888, 32);
+            y = drawWrappedCanvasText(c, r, 96, y + 4, 888, 30);
             c.font = "500 22px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
           } else {
             c.fillStyle = "#1e293b";
@@ -3124,7 +3124,7 @@
 
         const notes = [
           "1. Menu potluck minimal Rp50.000 (porsi sharing 6 sampai 8 orang, tidak dapat ditukar).",
-          "2. Kado tukar kado minimal Rp35.000 dan wajib berupa barang yang BERMANFAAT.",
+          "2. Kado tukar kado minimal Rp35.000, wajib barang yang BERMANFAAT dan bukan merupakan makanan ataupun minuman.",
           "3. Bungkus kado memakai kertas kopi atau sampul buku cokelat, kumpulkan sebelum 12.45.",
           "4. Rundown: 12.45 Mulai | 13.10 Makan Tengah | 14.30 Tukar Kado | 15.00 Buka Kado | 15.30 Foto."
         ];
