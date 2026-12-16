@@ -1220,7 +1220,7 @@
 
     <nav class="tabs" role="tablist" aria-label="Menu admin">
       <button id="tabBtnPeserta" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="tabPeserta">Peserta & Checklist</button>
-      <button id="tabBtnTukarKado" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabTukarKado">Tukar Kado (14.30)</button>
+      <button id="tabBtnTukarKado" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabTukarKado">Tukar Kado</button>
       <button id="tabBtnPengaturan" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabPengaturan">Pengaturan Kategori</button>
       <button id="tabBtnInfo" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tabInfo">Info & Link</button>
     </nav>
@@ -1268,12 +1268,12 @@
       </div>
     </section>
 
-    <!-- TAB 2: TUKAR KADO (14.30) -->
+    <!-- TAB 2: TUKAR KADO -->
     <section id="tabTukarKado" class="panel hidden" role="tabpanel" aria-labelledby="tabBtnTukarKado">
       <div class="panel-head">
         <div>
-          <h2>Pengacak Pasangan Tukar Kado (14.30)</h2>
-          <p id="giftSummarySub" class="panel-sub">Setiap peserta dijamin memberi ke 1 orang lain dan tidak akan mendapat kadonya sendiri.</p>
+          <h2>Tukar Kado</h2>
+          <p id="giftSummarySub" class="panel-sub">Peserta yang sudah mengumpulkan kado langsung tampil otomatis di daftar ini secara realtime.</p>
         </div>
         <div class="btn-group">
           <button id="copyGiftWaBtn" type="button" class="btn-sm">Salin Teks WA</button>
@@ -1283,8 +1283,8 @@
 
       <div class="toolbar">
         <label class="gift-filter-label" for="giftOnlyCollectedCheck">
-          <input id="giftOnlyCollectedCheck" type="checkbox" />
-          <span>Hanya ikutkan peserta yang kadonya sudah dicentang terkumpul</span>
+          <input id="giftOnlyCollectedCheck" type="checkbox" checked />
+          <span>Hanya tampilkan & ikutkan peserta yang kadonya sudah terkumpul</span>
         </label>
         <button id="shuffleGiftBtn" type="button" class="btn-primary">Acak Pasangan Tukar Kado</button>
       </div>
@@ -1300,7 +1300,7 @@
             </tr>
           </thead>
           <tbody id="giftPairsBody">
-            <tr><td colspan="4" class="empty-cell">Belum ada pasangan tukar kado. Tekan Acak Pasangan Tukar Kado bila minimal 2 peserta sudah terdaftar.</td></tr>
+            <tr><td colspan="4" class="empty-cell">Belum ada peserta yang mengumpulkan kado. Centang Kado: Sudah di tab Peserta & Checklist agar langsung tampil di sini.</td></tr>
           </tbody>
         </table>
       </div>
@@ -2237,29 +2237,38 @@
         if (!giftPairsBody) return;
         giftPairsBody.innerHTML = "";
 
-        const paired = assignments.filter(function (a) { return Boolean(a.gift_recipient); });
-        const eligibleCount = giftOnlyCollectedCheck && giftOnlyCollectedCheck.checked
-          ? assignments.filter(function (a) { return Boolean(a.gift_collected); }).length
-          : assignments.length;
+        const onlyCollected = Boolean(giftOnlyCollectedCheck && giftOnlyCollectedCheck.checked);
+        const visibleList = onlyCollected
+          ? assignments.filter(function (a) { return Boolean(a.gift_collected); })
+          : assignments.slice();
+        const pairedCount = visibleList.filter(function (a) { return Boolean(a.gift_recipient); }).length;
 
         if (giftSummarySub) {
-          giftSummarySub.textContent = "Peserta siap diundi: " + eligibleCount + " orang. Setiap peserta dijamin tidak mendapat kadonya sendiri.";
+          if (visibleList.length < 2) {
+            giftSummarySub.textContent = "Peserta masuk daftar: " + visibleList.length + " orang. Tambahkan minimal 1 peserta lagi agar tombol Acak Pasangan Tukar Kado aktif.";
+          } else {
+            giftSummarySub.textContent = "Peserta siap diacak: " + visibleList.length + " orang (" + pairedCount + " sudah punya pasangan). Bisa diacak ulang kapan saja saat peserta baru mengumpulkan kado.";
+          }
         }
 
-        if (paired.length === 0) {
+        if (shuffleGiftBtn) {
+          shuffleGiftBtn.disabled = visibleList.length < 2;
+        }
+
+        if (visibleList.length === 0) {
           const tr = document.createElement("tr");
           const td = document.createElement("td");
           td.colSpan = 4;
           td.className = "empty-cell";
-          td.textContent = eligibleCount < 2
-            ? "Minimal 2 peserta diperlukan untuk mengacak tukar kado. Tunggu peserta melakukan spin atau matikan filter kado terkumpul."
-            : "Belum ada pasangan tukar kado yang disimpan. Klik Acak Pasangan Tukar Kado untuk mengundi.";
+          td.textContent = onlyCollected
+            ? "Belum ada peserta yang kadonya dicentang terkumpul. Klik Kado: Sudah di tab Peserta & Checklist agar langsung tampil di sini."
+            : "Belum ada peserta yang melakukan spinwheel. Bagikan link halaman user ke tim terlebih dahulu.";
           tr.appendChild(td);
           giftPairsBody.appendChild(tr);
           return;
         }
 
-        paired.forEach(function (entry, idx) {
+        visibleList.forEach(function (entry, idx) {
           const tr = document.createElement("tr");
 
           const tdNo = document.createElement("td");
@@ -2271,9 +2280,14 @@
           tdGiver.textContent = entry.name;
 
           const tdReceiver = document.createElement("td");
-          tdReceiver.style.fontWeight = "700";
-          tdReceiver.style.color = "var(--accent)";
-          tdReceiver.textContent = entry.gift_recipient;
+          if (entry.gift_recipient) {
+            tdReceiver.style.fontWeight = "700";
+            tdReceiver.style.color = "var(--accent)";
+            tdReceiver.textContent = entry.gift_recipient;
+          } else {
+            tdReceiver.style.color = "var(--text-muted)";
+            tdReceiver.textContent = "Belum diacak";
+          }
 
           const tdGiftStatus = document.createElement("td");
           tdGiftStatus.textContent = entry.gift_collected ? "Kado terkumpul" : "Belum kumpul";
@@ -2363,7 +2377,7 @@
       function buildGiftWaText() {
         const paired = assignments.filter(function (a) { return Boolean(a.gift_recipient); });
         if (paired.length === 0) return "Belum ada pasangan tukar kado POTLOKI.";
-        const lines = ["Daftar Pasangan Tukar Kado POTLOKI (14.30)", "Menara BRILiaN Lt. 37", ""];
+        const lines = ["Daftar Pasangan Tukar Kado POTLOKI", "Menara BRILiaN Lt. 37", ""];
         paired.forEach(function (a, i) {
           lines.push((i + 1) + ". " + a.name + " -> " + a.gift_recipient);
         });
