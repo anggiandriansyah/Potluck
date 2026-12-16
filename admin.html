@@ -1282,10 +1282,6 @@
       </div>
 
       <div class="toolbar">
-        <label class="gift-filter-label" for="giftOnlyCollectedCheck">
-          <input id="giftOnlyCollectedCheck" type="checkbox" checked />
-          <span>Hanya tampilkan & ikutkan peserta yang kadonya sudah terkumpul</span>
-        </label>
         <button id="shuffleGiftBtn" type="button" class="btn-primary">Acak Pasangan Tukar Kado</button>
       </div>
 
@@ -1504,7 +1500,6 @@
       const exportCsvBtn = document.getElementById("exportCsvBtn");
 
       const giftSummarySub = document.getElementById("giftSummarySub");
-      const giftOnlyCollectedCheck = document.getElementById("giftOnlyCollectedCheck");
       const shuffleGiftBtn = document.getElementById("shuffleGiftBtn");
       const copyGiftWaBtn = document.getElementById("copyGiftWaBtn");
       const resetGiftPairsBtn = document.getElementById("resetGiftPairsBtn");
@@ -2237,15 +2232,12 @@
         if (!giftPairsBody) return;
         giftPairsBody.innerHTML = "";
 
-        const onlyCollected = Boolean(giftOnlyCollectedCheck && giftOnlyCollectedCheck.checked);
-        const visibleList = onlyCollected
-          ? assignments.filter(function (a) { return Boolean(a.gift_collected); })
-          : assignments.slice();
+        const visibleList = assignments.filter(function (a) { return Boolean(a.gift_collected); });
         const pairedCount = visibleList.filter(function (a) { return Boolean(a.gift_recipient); }).length;
 
         if (giftSummarySub) {
           if (visibleList.length < 2) {
-            giftSummarySub.textContent = "Peserta masuk daftar: " + visibleList.length + " orang. Tambahkan minimal 1 peserta lagi agar tombol Acak Pasangan Tukar Kado aktif.";
+            giftSummarySub.textContent = "Peserta yang sudah kumpul kado: " + visibleList.length + " orang. Centang Kado: Sudah minimal 2 peserta di tab Peserta & Checklist agar bisa diacak.";
           } else {
             giftSummarySub.textContent = "Peserta siap diacak: " + visibleList.length + " orang (" + pairedCount + " sudah punya pasangan). Bisa diacak ulang kapan saja saat peserta baru mengumpulkan kado.";
           }
@@ -2260,9 +2252,7 @@
           const td = document.createElement("td");
           td.colSpan = 4;
           td.className = "empty-cell";
-          td.textContent = onlyCollected
-            ? "Belum ada peserta yang kadonya dicentang terkumpul. Klik Kado: Sudah di tab Peserta & Checklist agar langsung tampil di sini."
-            : "Belum ada peserta yang melakukan spinwheel. Bagikan link halaman user ke tim terlebih dahulu.";
+          td.textContent = "Belum ada peserta yang mengumpulkan kado. Klik Kado: Sudah di tab Peserta & Checklist agar langsung tampil di sini.";
           tr.appendChild(td);
           giftPairsBody.appendChild(tr);
           return;
@@ -2302,13 +2292,10 @@
       }
 
       async function shuffleAndSaveGiftExchange() {
-        const onlyCollected = Boolean(giftOnlyCollectedCheck && giftOnlyCollectedCheck.checked);
-        const pool = onlyCollected
-          ? assignments.filter(function (a) { return Boolean(a.gift_collected); })
-          : assignments.slice();
+        const pool = assignments.filter(function (a) { return Boolean(a.gift_collected); });
 
         if (pool.length < 2) {
-          showBanner("Minimal 2 peserta diperlukan untuk mengacak pasangan tukar kado.", "warning");
+          showBanner("Minimal 2 peserta yang sudah mengumpulkan kado diperlukan untuk mengacak pasangan.", "warning");
           return;
         }
 
@@ -2431,9 +2418,6 @@
       });
       exportCsvBtn.addEventListener("click", exportCsv);
 
-      if (giftOnlyCollectedCheck) {
-        giftOnlyCollectedCheck.addEventListener("change", renderGiftExchangeTable);
-      }
       if (shuffleGiftBtn) {
         shuffleGiftBtn.addEventListener("click", shuffleAndSaveGiftExchange);
       }
