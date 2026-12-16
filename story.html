@@ -593,6 +593,14 @@
       ];
 
       const MALE_SHIRTS = ["#1d4ed8", "#0f766e", "#c2410c", "#334155", "#047857", "#b45309", "#4338ca", "#7c2d12", "#1e40af", "#15803d", "#9a3412", "#374151", "#0369a1"];
+
+      // Load 2 mascot portraits for the wide hanging wall frame
+      const wallMascotLeft = new Image();
+      wallMascotLeft.src = "assets/brimo-junior.jpg";
+      const wallMascotRight = new Image();
+      wallMascotRight.src = "assets/mascot-lens.png";
+      wallMascotLeft.onload = function () { if (typeof renderAtTime === "function") renderAtTime(elapsed); };
+      wallMascotRight.onload = function () { if (typeof renderAtTime === "function") renderAtTime(elapsed); };
       const FEMALE_TOPS = ["#be123c", "#a21caf", "#db2777", "#0d9488", "#d97706", "#e11d48"];
       const FEMALE_SKIRTS = ["#4c1d95", "#1e293b", "#831843", "#134e4a", "#78350f", "#312e81"];
       const HIJAB_COLORS = ["#f59e0b", "#0d9488", "#fda4af", "#c084fc"];
@@ -1105,36 +1113,31 @@
           }
         }
 
-        // Three sunny office windows
+        // Three sunny office windows (spaced to give prominence to the wide wall photo frame)
         const sky = isDark ? "#1e293b" : "#bae6fd";
         const sunPatch = isDark ? "rgba(251, 191, 36, 0.08)" : "rgba(254, 243, 199, 0.24)";
-        [24, 134, 244].forEach(function (wx) {
-          pxRect(wx - 2, 7, 52, 25, trimCol);
-          pxRect(wx, 9, 48, 21, sky);
-          pxRect(wx + 23, 9, 2, 21, trimCol);
-          pxRect(wx, 19, 48, 2, trimCol);
+        [16, 92, 250].forEach(function (wx) {
+          pxRect(wx - 2, 7, 50, 25, trimCol);
+          pxRect(wx, 9, 46, 21, sky);
+          pxRect(wx + 22, 9, 2, 21, trimCol);
+          pxRect(wx, 19, 46, 2, trimCol);
           if (isDark) {
-            pxRect(wx + 36, 12, 4, 4, "#fde68a");
+            pxRect(wx + 34, 12, 4, 4, "#fde68a");
           } else {
             pxRect(wx + 8, 12, 10, 3, "#ffffff");
           }
           ctx.fillStyle = sunPatch;
-          ctx.fillRect((wx - 3) * PX, 44 * PX, 54 * PX, 22 * PX);
+          ctx.fillRect((wx - 3) * PX, 44 * PX, 52 * PX, 22 * PX);
         });
 
         // Office wall clock
-        pxRect(98, 11, 14, 14, trimCol);
-        pxRect(100, 13, 10, 10, isDark ? "#f5f2ec" : "#ffffff");
-        pxRect(104, 15, 2, 4, "#1c1917");
-        pxRect(104, 18, 4, 2, "#c2410c");
+        pxRect(72, 11, 13, 13, trimCol);
+        pxRect(74, 13, 9, 9, isDark ? "#f5f2ec" : "#ffffff");
+        pxRect(78, 14, 1, 4, "#1c1917");
+        pxRect(78, 17, 3, 1, "#c2410c");
 
-        // Kanban / whiteboard
-        pxRect(198, 9, 34, 22, trimCol);
-        pxRect(200, 11, 30, 18, isDark ? "#334155" : "#f8fafc");
-        pxRect(203, 14, 7, 5, "#fbbf24");
-        pxRect(212, 14, 7, 5, "#38bdf8");
-        pxRect(221, 14, 6, 5, "#fb7185");
-        pxRect(203, 21, 18, 2, "#94a3b8");
+        // Wide gallery wall photo frame featuring both mascots side-by-side
+        drawWallMascotFrame();
 
         // Corner plants
         drawPlant(10, 38, t);
@@ -1161,6 +1164,268 @@
         // Bottom entrance mat
         pxRect(138, 170, 44, 10, "#8c6239");
         pxRect(142, 172, 36, 6, isDark ? "#4a3728" : "#b88b5a");
+      }
+
+      function drawImageContained(img, dx, dy, dw, dh) {
+        if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) return false;
+        const scale = Math.min(dw / img.naturalWidth, dh / img.naturalHeight);
+        const rw = img.naturalWidth * scale;
+        const rh = img.naturalHeight * scale;
+        const rx = dx + (dw - rw) / 2;
+        const ry = dy + (dh - rh) / 2;
+        ctx.drawImage(img, rx, ry, rw, rh);
+        return true;
+      }
+
+      function drawWallMascotFrame() {
+        // Wide landscape double-portrait frame on the north wall (virtual x=150..236, y=4..35)
+        const fx = 150;
+        const fy = 4;
+        const fw = 86;
+        const fh = 31;
+
+        // Subtle hanging nail & cord
+        pxRect(fx + 42, fy - 3, 2, 2, "#b45309");
+        ctx.strokeStyle = isDark ? "#a8a29e" : "#78716c";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo((fx + 43) * PX, (fy - 2) * PX);
+        ctx.lineTo((fx + 26) * PX, fy * PX);
+        ctx.moveTo((fx + 43) * PX, (fy - 2) * PX);
+        ctx.lineTo((fx + 60) * PX, fy * PX);
+        ctx.stroke();
+
+        // Drop shadow behind frame
+        ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+        ctx.fillRect((fx + 1) * PX, (fy + 1) * PX, fw * PX, fh * PX);
+
+        // Outer walnut frame & inner gold trim
+        pxRect(fx, fy, fw, fh, isDark ? "#3f2714" : "#5c3a21");
+        pxRect(fx + 2, fy + 2, fw - 4, fh - 4, "#d4a24c");
+        // Crisp gallery mat
+        pxRect(fx + 3, fy + 3, fw - 6, fh - 6, "#ffffff");
+        // Center mat divider between the two characters
+        pxRect(fx + 42, fy + 3, 2, fh - 6, "#e2e8f0");
+
+        // Left slot: BRImo Junior
+        const leftDrawn = drawImageContained(wallMascotLeft, (fx + 4) * PX, (fy + 4) * PX, 37 * PX, (fh - 8) * PX);
+        if (!leftDrawn) {
+          pxRect(fx + 16, fy + 8, 12, 14, "#e2e8f0");
+          pxRect(fx + 15, fy + 7, 14, 4, "#1d4ed8");
+          pxRect(fx + 28, fy + 5, 1, 5, "#f97316");
+        }
+
+        // Right slot: Magnifying-glass mascot
+        const rightDrawn = drawImageContained(wallMascotRight, (fx + 45) * PX, (fy + 4) * PX, 37 * PX, (fh - 8) * PX);
+        if (!rightDrawn) {
+          pxRect(fx + 56, fy + 8, 14, 14, "#38bdf8");
+          pxRect(fx + 62, fy + 11, 6, 6, "#22c55e");
+        }
+      }
+
+      // Cute pixel-art Orange Tabby Cat ("Kucing Oren") with 5 animated states:
+      // sleep (curled + zZ), walk (roaming floor/table), jump (hopping onto/off table), pose (sitting upright & waving for photo)
+      function getOrangeCatState(t) {
+        function lerp(a, b, u) { return a + (b - a) * u; }
+
+        // 0.0 - 6.5s: Sleeping curled up in the cozy bottom-left corner
+        if (t < 6.5) {
+          return { x: 29, y: 151, zY: 151, state: "sleep", dir: 1, jumpArc: 0, bubble: null };
+        }
+        // 6.5 - 14.5s: Wakes up and roams around the wooden floor
+        if (t < 14.5) {
+          const waypoints = [
+            { t: 6.5, x: 29, y: 151 },
+            { t: 9.0, x: 112, y: 147 },
+            { t: 11.8, x: 215, y: 147 },
+            { t: 13.4, x: 268, y: 126 },
+            { t: 14.5, x: 266, y: 98 }
+          ];
+          for (let i = 0; i < waypoints.length - 1; i++) {
+            const a = waypoints[i];
+            const b = waypoints[i + 1];
+            if (t >= a.t && t <= b.t) {
+              const u = (t - a.t) / (b.t - a.t);
+              const x = lerp(a.x, b.x, u);
+              const y = lerp(a.y, b.y, u);
+              return { x: x, y: y, zY: y, state: "walk", dir: b.x >= a.x ? 1 : -1, jumpArc: 0, bubble: null };
+            }
+          }
+        }
+        // 14.5 - 15.6s: Playful hop UP onto the banquet table!
+        if (t < 15.6) {
+          const u = (t - 14.5) / 1.1;
+          const x = lerp(266, 238, u);
+          const y = lerp(98, 91, u);
+          const arc = Math.sin(u * Math.PI) * 14;
+          return { x: x, y: y, zY: 98, state: "jump", dir: -1, jumpArc: arc, bubble: null };
+        }
+        // 15.6 - 20.5s: Trotting on top of the table sniffing dishes
+        if (t < 20.5) {
+          const u = (t - 15.6) / 4.9;
+          const x = lerp(238, 114, u);
+          const y = 91 + Math.sin(u * Math.PI * 3) * 1.5;
+          const showMeow = (t >= 17.0 && t <= 19.2) ? "Meong!" : null;
+          return { x: x, y: y, zY: 98, state: "walk", dir: -1, jumpArc: 0, bubble: showMeow };
+        }
+        // 20.5 - 23.5s: Quick catnap right on top of the table!
+        if (t < 23.5) {
+          return { x: 114, y: 91, zY: 98, state: "sleep", dir: -1, jumpArc: 0, bubble: null };
+        }
+        // 23.5 - 24.6s: Hops back DOWN off the table to the floor
+        if (t < 24.6) {
+          const u = (t - 23.5) / 1.1;
+          const x = lerp(114, 112, u);
+          const y = lerp(91, 146, u);
+          const arc = Math.sin(u * Math.PI) * 12;
+          return { x: x, y: y, zY: 146, state: "jump", dir: 1, jumpArc: arc, bubble: null };
+        }
+        // 24.6 - 31.0s: Roams across the bottom floor to the bottom-right corner
+        if (t < 31.0) {
+          const u = (t - 24.6) / 6.4;
+          const x = lerp(112, 282, easeOutCubic(u));
+          const y = lerp(146, 151, u);
+          return { x: x, y: y, zY: y, state: "walk", dir: 1, jumpArc: 0, bubble: null };
+        }
+        // 31.0 - 37.2s: Sleeps curled up in the bottom-right corner
+        if (t < 37.2) {
+          return { x: 282, y: 151, zY: 151, state: "sleep", dir: -1, jumpArc: 0, bubble: null };
+        }
+        // 37.2 - 40.3s: Wakes up and runs to front-center for the group photo!
+        if (t < 40.3) {
+          const u = easeOutCubic((t - 37.2) / 3.1);
+          const x = lerp(282, 160, u);
+          const y = lerp(151, 143, u);
+          return { x: x, y: y, zY: y, state: "walk", dir: -1, jumpArc: 0, bubble: null };
+        }
+        // 40.3 - 48.0s: Poses happily in front-center with all 19 teammates!
+        const poseBubble = (t >= 40.6 && t < 41.9) ? "Meong!" : null;
+        return { x: 160, y: 143, zY: 143, state: "pose", dir: 1, jumpArc: 0, bubble: poseBubble };
+      }
+
+      function drawOrangeCat(cat, t) {
+        const cx = Math.round(cat.x);
+        const cy = Math.round(cat.y - cat.jumpArc);
+        const coat = "#f97316";
+        const coatLight = "#fb923c";
+        const stripe = "#c2410c";
+        const cream = "#fef3c7";
+        const nose = "#fb7185";
+        const eyeCol = "#1c1917";
+
+        // Ground shadow (stays at cat.y even while hopping)
+        ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+        ctx.fillRect((cx - 6) * PX, (Math.round(cat.y) + 2) * PX, 12 * PX, 2.5 * PX);
+
+        if (cat.state === "sleep") {
+          const breath = Math.sin(t * 2.6) > 0 ? 0 : 1;
+          // Curled orange body
+          pxRect(cx - 6, cy - 3 + breath, 12, 6 - breath, coat);
+          pxRect(cx - 5, cy - 4 + breath, 10, 2, coatLight);
+          // Tabby stripes on back
+          pxRect(cx - 3, cy - 3 + breath, 2, 2, stripe);
+          pxRect(cx + 1, cy - 3 + breath, 2, 2, stripe);
+          // Tucked head
+          const hx = cat.dir > 0 ? cx + 2 : cx - 6;
+          pxRect(hx, cy - 3, 5, 5, coat);
+          pxRect(hx, cy - 5, 2, 2, coat);
+          pxRect(hx + 3, cy - 5, 2, 2, coat);
+          // Closed sleepy eyes
+          pxRect(hx + 1, cy - 1, 1, 1, eyeCol);
+          pxRect(hx + 3, cy - 1, 1, 1, eyeCol);
+          // Curled tail
+          const tx = cat.dir > 0 ? cx - 8 : cx + 6;
+          pxRect(tx, cy, 3, 2, coatLight);
+          pxRect(tx + (cat.dir > 0 ? 0 : 1), cy, 1, 2, stripe);
+
+          // Floating pixel zZ
+          const zPhase = (t * 1.4) % 1;
+          const zy = Math.round(cy - 7 - zPhase * 7);
+          ctx.save();
+          ctx.globalAlpha = Math.sin(zPhase * Math.PI);
+          ctx.fillStyle = isDark ? "#fef3c7" : "#78350f";
+          ctx.font = "700 11px ui-monospace, Consolas, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(zPhase > 0.5 ? "Z" : "z", (cx + 4) * PX, zy * PX);
+          ctx.restore();
+          return;
+        }
+
+        if (cat.state === "pose") {
+          const bob = Math.sin(t * 6) > 0 ? -1 : 0;
+          const tailWag = Math.round(Math.sin(t * 7) * 2);
+          // Tail behind body wagging
+          pxRect(cx + 4 + tailWag, cy - 6, 2, 5, coatLight);
+          pxRect(cx + 5 + tailWag, cy - 7, 2, 2, stripe);
+          // Sitting body facing camera
+          pxRect(cx - 4, cy - 5, 8, 7, coat);
+          pxRect(cx - 2, cy - 3, 4, 5, cream);
+          pxRect(cx - 4, cy - 3, 2, 1, stripe);
+          pxRect(cx + 2, cy - 3, 2, 1, stripe);
+          // Paws (one waving up!)
+          pxRect(cx - 4, cy + 1, 3, 2, cream);
+          pxRect(cx + 3, cy - 4 + bob, 2, 3, cream);
+          // Head
+          pxRect(cx - 5, cy - 12, 10, 7, coat);
+          pxRect(cx - 4, cy - 11, 8, 5, coatLight);
+          // Ears with pink inner
+          pxRect(cx - 5, cy - 15, 3, 3, coat);
+          pxRect(cx + 2, cy - 15, 3, 3, coat);
+          pxRect(cx - 4, cy - 14, 1, 2, nose);
+          pxRect(cx + 3, cy - 14, 1, 2, nose);
+          // Forehead tabby M stripes
+          pxRect(cx - 2, cy - 12, 1, 2, stripe);
+          pxRect(cx, cy - 12, 1, 2, stripe);
+          pxRect(cx + 2, cy - 12, 1, 2, stripe);
+          // Happy ^ ^ eyes & cute pink nose
+          pxRect(cx - 3, cy - 9, 2, 1, eyeCol);
+          pxRect(cx + 1, cy - 9, 2, 1, eyeCol);
+          pxRect(cx - 1, cy - 7, 2, 1, nose);
+
+          if (cat.bubble) {
+            drawSpeechBubble(cx, cy - 4, cat.bubble);
+          }
+          return;
+        }
+
+        // Walking or Jumping side-view orange tabby cat
+        const step = cat.state === "walk" ? Math.round(Math.sin(t * 14)) : 1;
+        const dir = cat.dir;
+        const bodyY = cy - 6;
+
+        // Swishing tail
+        const tailX = dir > 0 ? cx - 8 : cx + 6;
+        const tailTipY = bodyY - 3 + Math.round(Math.sin(t * 9) * 1.5);
+        pxRect(tailX, bodyY, 3, 2, coatLight);
+        pxRect(tailX + (dir > 0 ? -1 : 2), tailTipY, 2, 4, coat);
+        pxRect(tailX + (dir > 0 ? -1 : 2), tailTipY, 2, 1, stripe);
+
+        // Torso
+        pxRect(cx - 5, bodyY, 10, 5, coat);
+        pxRect(cx - 4, bodyY + 3, 8, 2, cream);
+        pxRect(cx - 2, bodyY, 2, 2, stripe);
+        pxRect(cx + 1, bodyY, 2, 2, stripe);
+
+        // Animated legs
+        pxRect(cx - 4, cy - 1 + (step > 0 ? -1 : 0), 2, 3, cream);
+        pxRect(cx + 2, cy - 1 + (step < 0 ? -1 : 0), 2, 3, cream);
+
+        // Head facing direction of travel
+        const hx = dir > 0 ? cx + 3 : cx - 9;
+        pxRect(hx, bodyY - 4, 6, 6, coat);
+        pxRect(hx + 1, bodyY - 3, 4, 4, coatLight);
+        // Ears
+        pxRect(hx, bodyY - 6, 2, 2, coat);
+        pxRect(hx + 4, bodyY - 6, 2, 2, coat);
+        pxRect(hx + 1, bodyY - 5, 1, 1, nose);
+        // Eyes & nose
+        const ex = dir > 0 ? hx + 3 : hx + 1;
+        pxRect(ex, bodyY - 2, 1, 2, eyeCol);
+        pxRect(dir > 0 ? hx + 5 : hx, bodyY - 1, 1, 1, nose);
+
+        if (cat.bubble) {
+          drawSpeechBubble(cx, cy - 3, cat.bubble);
+        }
       }
 
       function drawPlant(x, y, t) {
@@ -1618,6 +1883,13 @@
               }
             }
           });
+        });
+
+        // Orange Tabby Cat ("Kucing Oren") added into Z-sorted drawList
+        const orangeCat = getOrangeCatState(clampedT);
+        drawList.push({
+          y: orangeCat.zY,
+          fn: function () { drawOrangeCat(orangeCat, clampedT); }
         });
 
         drawList.sort(function (a, b) { return a.y - b.y; });
