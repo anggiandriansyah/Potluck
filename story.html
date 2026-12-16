@@ -596,13 +596,21 @@
 
       const MALE_SHIRTS = ["#1d4ed8", "#0f766e", "#c2410c", "#334155", "#047857", "#b45309", "#4338ca", "#7c2d12", "#1e40af", "#15803d", "#9a3412", "#374151", "#0369a1"];
 
+      // Offscreen static room cache (turns ~500 static plank/wall draw calls per frame into 1 blit for 60fps on mobile)
+      const roomCacheCanvas = document.createElement("canvas");
+      roomCacheCanvas.width = CW;
+      roomCacheCanvas.height = CH;
+      const roomCacheCtx = roomCacheCanvas.getContext("2d");
+      let roomCacheTheme = null;
+      let roomCacheDirty = true;
+
       // Load 2 mascot portraits for the wide hanging wall frame
       const wallMascotLeft = new Image();
       wallMascotLeft.src = "assets/brimo-junior.jpg";
       const wallMascotRight = new Image();
       wallMascotRight.src = "assets/mascot-lens.png";
-      wallMascotLeft.onload = function () { if (typeof renderAtTime === "function") renderAtTime(elapsed); };
-      wallMascotRight.onload = function () { if (typeof renderAtTime === "function") renderAtTime(elapsed); };
+      wallMascotLeft.onload = function () { roomCacheDirty = true; if (typeof renderAtTime === "function") renderAtTime(elapsed); };
+      wallMascotRight.onload = function () { roomCacheDirty = true; if (typeof renderAtTime === "function") renderAtTime(elapsed); };
       const FEMALE_TOPS = ["#be123c", "#a21caf", "#db2777", "#0d9488", "#d97706", "#e11d48"];
       const FEMALE_SKIRTS = ["#4c1d95", "#1e293b", "#831843", "#134e4a", "#78350f", "#312e81"];
       const HIJAB_COLORS = ["#f59e0b", "#0d9488", "#fda4af", "#c084fc"];
@@ -1090,7 +1098,16 @@
         return 1 - Math.pow(1 - c, 3);
       }
 
-      function drawOfficeRoom(t) {
+      function rebuildStaticRoomCache() {
+        if (!roomCacheCtx) return;
+        const c = roomCacheCtx;
+        c.clearRect(0, 0, CW, CH);
+
+        function cPxRect(x, y, w, h, color) {
+          c.fillStyle = color;
+          c.fillRect(Math.round(x) * PX, Math.round(y) * PX, Math.round(w) * PX, Math.round(h) * PX);
+        }
+
         const wallTop = isDark ? "#2d2823" : "#e8dfd1";
         const wallShade = isDark ? "#231f1b" : "#d9ceb9";
         const trimCol = isDark ? "#4a3f35" : "#8c6239";
@@ -1100,128 +1117,125 @@
         const rugOuter = isDark ? "#2f3e3b" : "#97b5aa";
         const rugInner = isDark ? "#394d48" : "#b3ccc2";
 
-        // North wall
-        pxRect(0, 0, 320, 40, wallTop);
-        pxRect(0, 36, 320, 4, wallShade);
-        pxRect(0, 40, 320, 4, trimCol);
+        cPxRect(0, 0, 320, 40, wallTop);
+        cPxRect(0, 36, 320, 4, wallShade);
+        cPxRect(0, 40, 320, 4, trimCol);
 
-        // Wooden plank floor
         for (let y = 44; y < 180; y += 8) {
           for (let x = 0; x < 320; x += 24) {
             const shift = ((y - 44) / 8) % 2 === 0 ? 0 : 12;
             const col = ((x / 24 + (y - 44) / 8) % 2 === 0) ? floorA : floorB;
-            pxRect(x + shift - 12, y, 24, 7, col);
-            pxRect(x + shift - 12, y + 7, 24, 1, plankLine);
+            cPxRect(x + shift - 12, y, 24, 7, col);
+            cPxRect(x + shift - 12, y + 7, 24, 1, plankLine);
           }
         }
 
-        // Three sunny office windows (spaced to give prominence to the wide wall photo frame)
         const sky = isDark ? "#1e293b" : "#bae6fd";
         const sunPatch = isDark ? "rgba(251, 191, 36, 0.08)" : "rgba(254, 243, 199, 0.24)";
         [16, 92, 250].forEach(function (wx) {
-          pxRect(wx - 2, 7, 50, 25, trimCol);
-          pxRect(wx, 9, 46, 21, sky);
-          pxRect(wx + 22, 9, 2, 21, trimCol);
-          pxRect(wx, 19, 46, 2, trimCol);
+          cPxRect(wx - 2, 7, 50, 25, trimCol);
+          cPxRect(wx, 9, 46, 21, sky);
+          cPxRect(wx + 22, 9, 2, 21, trimCol);
+          cPxRect(wx, 19, 46, 2, trimCol);
           if (isDark) {
-            pxRect(wx + 34, 12, 4, 4, "#fde68a");
+            cPxRect(wx + 34, 12, 4, 4, "#fde68a");
           } else {
-            pxRect(wx + 8, 12, 10, 3, "#ffffff");
+            cPxRect(wx + 8, 12, 10, 3, "#ffffff");
           }
-          ctx.fillStyle = sunPatch;
-          ctx.fillRect((wx - 3) * PX, 44 * PX, 52 * PX, 22 * PX);
+          c.fillStyle = sunPatch;
+          c.fillRect((wx - 3) * PX, 44 * PX, 52 * PX, 22 * PX);
         });
 
-        // Office wall clock
-        pxRect(72, 11, 13, 13, trimCol);
-        pxRect(74, 13, 9, 9, isDark ? "#f5f2ec" : "#ffffff");
-        pxRect(78, 14, 1, 4, "#1c1917");
-        pxRect(78, 17, 3, 1, "#c2410c");
+        cPxRect(72, 11, 13, 13, trimCol);
+        cPxRect(74, 13, 9, 9, isDark ? "#f5f2ec" : "#ffffff");
+        cPxRect(78, 14, 1, 4, "#1c1917");
+        cPxRect(78, 17, 3, 1, "#c2410c");
 
-        // Wide gallery wall photo frame featuring both mascots side-by-side
-        drawWallMascotFrame();
+        drawWallMascotFrameOn(c);
 
-        // Corner plants
+        cPxRect(36, 62, 248, 72, rugOuter);
+        cPxRect(40, 66, 240, 64, rugInner);
+
+        cPxRect(5, 82, 18, 34, "#7c5230");
+        cPxRect(7, 84, 14, 14, "#9a6a42");
+        cPxRect(10, 76, 8, 6, "#0284c7");
+        cPxRect(12, 73, 4, 3, "#e0f2fe");
+
+        cPxRect(297, 82, 18, 34, "#7c5230");
+        cPxRect(299, 84, 14, 14, "#9a6a42");
+        cPxRect(301, 77, 5, 5, "#be123c");
+        cPxRect(307, 78, 5, 4, "#d97706");
+
+        cPxRect(138, 170, 44, 10, "#8c6239");
+        cPxRect(142, 172, 36, 6, isDark ? "#4a3728" : "#b88b5a");
+
+        roomCacheTheme = isDark;
+        roomCacheDirty = false;
+      }
+
+      function drawOfficeRoom(t) {
+        if (roomCacheDirty || roomCacheTheme !== isDark) {
+          rebuildStaticRoomCache();
+        }
+        ctx.drawImage(roomCacheCanvas, 0, 0);
+
         drawPlant(10, 38, t);
         drawPlant(300, 38, t);
         drawPlant(10, 154, t);
         drawPlant(300, 154, t);
-
-        // Large center rug for 19 people
-        pxRect(36, 62, 248, 72, rugOuter);
-        pxRect(40, 66, 240, 64, rugInner);
-
-        // Left pantry dispenser & coffee counter
-        pxRect(5, 82, 18, 34, "#7c5230");
-        pxRect(7, 84, 14, 14, "#9a6a42");
-        pxRect(10, 76, 8, 6, "#0284c7");
-        pxRect(12, 73, 4, 3, "#e0f2fe");
-
-        // Right storage credenza
-        pxRect(297, 82, 18, 34, "#7c5230");
-        pxRect(299, 84, 14, 14, "#9a6a42");
-        pxRect(301, 77, 5, 5, "#be123c");
-        pxRect(307, 78, 5, 4, "#d97706");
-
-        // Bottom entrance mat
-        pxRect(138, 170, 44, 10, "#8c6239");
-        pxRect(142, 172, 36, 6, isDark ? "#4a3728" : "#b88b5a");
       }
 
-      function drawImageContained(img, dx, dy, dw, dh) {
+      function drawImageContainedOn(targetCtx, img, dx, dy, dw, dh) {
         if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) return false;
         const scale = Math.min(dw / img.naturalWidth, dh / img.naturalHeight);
         const rw = img.naturalWidth * scale;
         const rh = img.naturalHeight * scale;
         const rx = dx + (dw - rw) / 2;
         const ry = dy + (dh - rh) / 2;
-        ctx.drawImage(img, rx, ry, rw, rh);
+        targetCtx.drawImage(img, rx, ry, rw, rh);
         return true;
       }
 
-      function drawWallMascotFrame() {
-        // Wide landscape double-portrait frame on the north wall (virtual x=150..236, y=4..35)
+      function drawWallMascotFrameOn(targetCtx) {
+        function rPx(x, y, w, h, color) {
+          targetCtx.fillStyle = color;
+          targetCtx.fillRect(Math.round(x) * PX, Math.round(y) * PX, Math.round(w) * PX, Math.round(h) * PX);
+        }
+
         const fx = 150;
         const fy = 4;
         const fw = 86;
         const fh = 31;
 
-        // Subtle hanging nail & cord
-        pxRect(fx + 42, fy - 3, 2, 2, "#b45309");
-        ctx.strokeStyle = isDark ? "#a8a29e" : "#78716c";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo((fx + 43) * PX, (fy - 2) * PX);
-        ctx.lineTo((fx + 26) * PX, fy * PX);
-        ctx.moveTo((fx + 43) * PX, (fy - 2) * PX);
-        ctx.lineTo((fx + 60) * PX, fy * PX);
-        ctx.stroke();
+        rPx(fx + 42, fy - 3, 2, 2, "#b45309");
+        targetCtx.strokeStyle = isDark ? "#a8a29e" : "#78716c";
+        targetCtx.lineWidth = 1.5;
+        targetCtx.beginPath();
+        targetCtx.moveTo((fx + 43) * PX, (fy - 2) * PX);
+        targetCtx.lineTo((fx + 26) * PX, fy * PX);
+        targetCtx.moveTo((fx + 43) * PX, (fy - 2) * PX);
+        targetCtx.lineTo((fx + 60) * PX, fy * PX);
+        targetCtx.stroke();
 
-        // Drop shadow behind frame
-        ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
-        ctx.fillRect((fx + 1) * PX, (fy + 1) * PX, fw * PX, fh * PX);
+        targetCtx.fillStyle = "rgba(0, 0, 0, 0.18)";
+        targetCtx.fillRect((fx + 1) * PX, (fy + 1) * PX, fw * PX, fh * PX);
 
-        // Outer walnut frame & inner gold trim
-        pxRect(fx, fy, fw, fh, isDark ? "#3f2714" : "#5c3a21");
-        pxRect(fx + 2, fy + 2, fw - 4, fh - 4, "#d4a24c");
-        // Crisp gallery mat
-        pxRect(fx + 3, fy + 3, fw - 6, fh - 6, "#ffffff");
-        // Center mat divider between the two characters
-        pxRect(fx + 42, fy + 3, 2, fh - 6, "#e2e8f0");
+        rPx(fx, fy, fw, fh, isDark ? "#3f2714" : "#5c3a21");
+        rPx(fx + 2, fy + 2, fw - 4, fh - 4, "#d4a24c");
+        rPx(fx + 3, fy + 3, fw - 6, fh - 6, "#ffffff");
+        rPx(fx + 42, fy + 3, 2, fh - 6, "#e2e8f0");
 
-        // Left slot: BRImo Junior
-        const leftDrawn = drawImageContained(wallMascotLeft, (fx + 4) * PX, (fy + 4) * PX, 37 * PX, (fh - 8) * PX);
+        const leftDrawn = drawImageContainedOn(targetCtx, wallMascotLeft, (fx + 4) * PX, (fy + 4) * PX, 37 * PX, (fh - 8) * PX);
         if (!leftDrawn) {
-          pxRect(fx + 16, fy + 8, 12, 14, "#e2e8f0");
-          pxRect(fx + 15, fy + 7, 14, 4, "#1d4ed8");
-          pxRect(fx + 28, fy + 5, 1, 5, "#f97316");
+          rPx(fx + 16, fy + 8, 12, 14, "#e2e8f0");
+          rPx(fx + 15, fy + 7, 14, 4, "#1d4ed8");
+          rPx(fx + 28, fy + 5, 1, 5, "#f97316");
         }
 
-        // Right slot: Magnifying-glass mascot
-        const rightDrawn = drawImageContained(wallMascotRight, (fx + 45) * PX, (fy + 4) * PX, 37 * PX, (fh - 8) * PX);
+        const rightDrawn = drawImageContainedOn(targetCtx, wallMascotRight, (fx + 45) * PX, (fy + 4) * PX, 37 * PX, (fh - 8) * PX);
         if (!rightDrawn) {
-          pxRect(fx + 56, fy + 8, 14, 14, "#38bdf8");
-          pxRect(fx + 62, fy + 11, 6, 6, "#22c55e");
+          rPx(fx + 56, fy + 8, 14, 14, "#38bdf8");
+          rPx(fx + 62, fy + 11, 6, 6, "#22c55e");
         }
       }
 

@@ -2492,11 +2492,13 @@
         setAuthenticated(false);
       });
 
-      // Silent background auto-refresh every 8s when authenticated, tab visible, and not editing category settings (tab index 2)
+      // Silent background auto-refresh every 10s when authenticated, tab visible, and not editing category settings (tab index 2)
+      let isAdminPolling = false;
       async function pollAssignmentsInBackground() {
-        if (adminApp.classList.contains("hidden") || document.visibilityState !== "visible" || activeTabIndex === 2) {
+        if (isAdminPolling || adminApp.classList.contains("hidden") || document.visibilityState !== "visible" || activeTabIndex === 2) {
           return;
         }
+        isAdminPolling = true;
         try {
           const asgRes = await fetch(SUPABASE_URL + "/rest/v1/potloki_assignments?select=id,turn_number,device_id,name,category_id,category_name,category_color,spun_at,gift_collected,food_arrived,gift_recipient,created_at&order=turn_number.asc", {
             headers: SB_HEADERS,
@@ -2508,10 +2510,13 @@
           const giftCount = assignments.filter(function (a) { return Boolean(a.gift_collected); }).length;
           const foodCount = assignments.filter(function (a) { return Boolean(a.food_arrived); }).length;
           lastUpdatedText.textContent = "Update otomatis aktif (" + formatTimeNow() + "). Kado terkumpul: " + giftCount + "/" + assignments.length + ", Menu hadir: " + foodCount + "/" + assignments.length + ".";
-        } catch (err) {}
+        } catch (err) {
+        } finally {
+          isAdminPolling = false;
+        }
       }
 
-      setInterval(pollAssignmentsInBackground, 8000);
+      setInterval(pollAssignmentsInBackground, 10000);
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "visible") {
           pollAssignmentsInBackground();

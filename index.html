@@ -1824,11 +1824,11 @@
       const STORAGE_LOCAL_STATE_KEY = "potloki-local-fallback-state-v1";
 
       const DEFAULT_CATEGORIES = [
-        { id: "karbo", name: "Karbohidrat", count: 3, color: "#0f766e" },
-        { id: "lauk", name: "Lauk Utama", count: 8, color: "#c2410c" },
-        { id: "camilan", name: "Camilan", count: 3, color: "#b45309" },
-        { id: "dessert", name: "Dessert & Buah", count: 3, color: "#9f1239" },
-        { id: "minuman", name: "Minuman", count: 2, color: "#64748b" }
+        { id: "karbo", name: "Carbs", count: 3, color: "#15803d" },
+        { id: "lauk", name: "Main Course", count: 7, color: "#c2410c" },
+        { id: "camilan", name: "Snacks / Finger Food", count: 5, color: "#00529b" },
+        { id: "dessert", name: "Dessert", count: 3, color: "#9f1239" },
+        { id: "minuman", name: "Drinks & Ice", count: 3, color: "#6618af" }
       ];
 
       let deviceId = "";
@@ -2124,6 +2124,7 @@
 
       let lastSyncError = false;
       let isInitialSyncing = true;
+      let isSyncInFlight = false;
 
       async function syncStateFromServer() {
         if (isAdminPreview) {
@@ -2133,6 +2134,8 @@
           updateEntryDeviceLockUI();
           return;
         }
+        if (isSyncInFlight) return;
+        isSyncInFlight = true;
 
         let synced = false;
 
@@ -2144,10 +2147,13 @@
         } catch (err) {
           synced = false;
           lastSyncError = true;
+        } finally {
+          isSyncInFlight = false;
         }
         isInitialSyncing = false;
 
-        if (!synced) {
+        const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+        if (!synced && isLocalhost) {
           try {
             const res = await fetch("/api/state", { cache: "no-store" });
             if (res.ok) {
@@ -2866,6 +2872,22 @@
         termsModal.classList.add("hidden");
       }
 
+      function drawRoundRectPath(c, x, y, w, h, r) {
+        if (typeof c.roundRect === "function") {
+          c.beginPath();
+          c.roundRect(x, y, w, h, r);
+          return;
+        }
+        const rad = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rad, y);
+        c.arcTo(x + w, y, x + w, y + h, rad);
+        c.arcTo(x + w, y + h, x, y + h, rad);
+        c.arcTo(x, y + h, x, y, rad);
+        c.arcTo(x, y, x + w, y, rad);
+        c.closePath();
+      }
+
       function drawWrappedCanvasText(c, text, x, y, maxWidth, lineHeight) {
         const words = text.split(" ");
         let line = "";
@@ -2922,8 +2944,7 @@
 
         // White Card Container
         c.fillStyle = "#ffffff";
-        c.beginPath();
-        c.roundRect(56, 266, 968, 1390, 24);
+        drawRoundRectPath(c, 56, 266, 968, 1390, 24);
         c.fill();
         c.strokeStyle = "#cbd5e1";
         c.lineWidth = 2;
@@ -2936,8 +2957,7 @@
         const pw = 140;
         pillLabels.forEach(function (lbl) {
           c.fillStyle = "#eef4fb";
-          c.beginPath();
-          c.roundRect(px, py, pw, 44, 8);
+          drawRoundRectPath(c, px, py, pw, 44, 8);
           c.fill();
           c.strokeStyle = "#cbd5e1";
           c.lineWidth = 1.5;
@@ -2972,8 +2992,7 @@
         rules.forEach(function (r, idx) {
           if (idx === 5) {
             c.fillStyle = "#fff7ed";
-            c.beginPath();
-            c.roundRect(88, y - 24, 904, 68, 8);
+            drawRoundRectPath(c, 88, y - 24, 904, 68, 8);
             c.fill();
             c.fillStyle = "#c2410c";
             c.font = "700 22px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
@@ -3012,8 +3031,7 @@
 
         schedule.forEach(function (row) {
           c.fillStyle = "#f1f5f9";
-          c.beginPath();
-          c.roundRect(96, y - 30, 888, 50, 10);
+          drawRoundRectPath(c, 96, y - 30, 888, 50, 10);
           c.fill();
 
           c.fillStyle = "#00529b";
@@ -3075,8 +3093,7 @@
 
         // White Card
         c.fillStyle = "#ffffff";
-        c.beginPath();
-        c.roundRect(56, 286, 968, 996, 24);
+        drawRoundRectPath(c, 56, 286, 968, 996, 24);
         c.fill();
         c.strokeStyle = "#cbd5e1";
         c.lineWidth = 2;
@@ -3093,16 +3110,14 @@
 
         const catCol = rec.categoryColor || "#00529b";
         c.fillStyle = "#f1f5f9";
-        c.beginPath();
-        c.roundRect(96, 456, 888, 108, 16);
+        drawRoundRectPath(c, 96, 456, 888, 108, 16);
         c.fill();
         c.strokeStyle = catCol;
         c.lineWidth = 3;
         c.stroke();
 
         c.fillStyle = catCol;
-        c.beginPath();
-        c.roundRect(126, 488, 44, 44, 10);
+        drawRoundRectPath(c, 126, 488, 44, 44, 10);
         c.fill();
 
         c.fillStyle = "#0f172a";
@@ -3530,19 +3545,24 @@
       themeToggleBtn.addEventListener("click", toggleTheme);
       window.addEventListener("resize", drawWheel);
 
-      // Background auto-refresh (every 8s when tab visible) so participants list & quotas stay live without manual refresh
+      // Background auto-refresh (only when on Spin or Participants screen, jittered 12-15s to avoid thundering herd)
       async function backgroundPollState() {
         if (isAdminPreview || isSpinning || document.visibilityState !== "visible") return;
+        const onSpin = !stepSpin.classList.contains("hidden");
+        const onUsers = !stepParticipants.classList.contains("hidden");
+        if (!onSpin && !onUsers) return;
+
         await syncStateFromServer();
-        if (!stepParticipants.classList.contains("hidden")) {
+        if (onUsers) {
           renderParticipantsTable();
-        } else if (!stepSpin.classList.contains("hidden") && !isSpinning) {
+        } else if (onSpin && !isSpinning) {
           renderSpinUI();
           drawWheel();
         }
       }
 
-      setInterval(backgroundPollState, 8000);
+      const pollDelayMs = 12000 + Math.floor(Math.random() * 3000);
+      setInterval(backgroundPollState, pollDelayMs);
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "visible") {
           backgroundPollState();
