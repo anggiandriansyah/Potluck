@@ -1058,6 +1058,171 @@
       flex: 1 1 0;
     }
 
+    /* Gift Exchange Spinwheel */
+    .gift-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .gift-wheel-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gift-wheel-box {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gift-wheel-pointer {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 22px solid var(--accent);
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.35));
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    #giftWheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+    }
+
+    .gift-controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .gift-turn-card {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .gift-turn-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .gift-turn-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      font-weight: 700;
+    }
+
+    .gift-safe-note {
+      margin: 8px 0 0;
+      font-size: 0.78rem;
+      color: var(--success-text);
+      background-color: var(--success-bg);
+      border: 1px solid var(--success-border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      line-height: 1.45;
+    }
+
+    .gift-spin-btn {
+      width: 100%;
+      min-height: 48px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .gift-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gift-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      color: var(--text);
+    }
+
+    .gift-result-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+      font-weight: 700;
+      font-size: 0.8125rem;
+    }
+
+    .gift-winner-big {
+      font-family: var(--font-mono);
+      font-size: 2.25rem;
+      font-weight: 900;
+      color: var(--accent);
+      margin: 6px 0 8px;
+      line-height: 1.1;
+    }
+
+    #giftConfettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    @media (max-width: 720px) {
+      .gift-stage {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
     .btn-danger-solid {
       background-color: var(--danger);
       border-color: var(--danger);
@@ -1272,31 +1437,58 @@
     <section id="tabTukarKado" class="panel hidden" role="tabpanel" aria-labelledby="tabBtnTukarKado">
       <div class="panel-head">
         <div>
-          <h2>Tukar Kado</h2>
+          <h2>Spinwheel Tukar Kado</h2>
           <p id="giftSummarySub" class="panel-sub">Peserta yang sudah mengumpulkan kado langsung tampil otomatis di daftar ini secara realtime.</p>
         </div>
         <div class="btn-group">
+          <button id="markAllGiftsBtn" type="button" class="btn-sm">Tandai Semua Kado Terkumpul</button>
           <button id="copyGiftWaBtn" type="button" class="btn-sm">Salin Teks WA</button>
-          <button id="resetGiftPairsBtn" type="button" class="btn-sm btn-danger">Reset Pasangan</button>
+          <button id="resetGiftPairsBtn" type="button" class="btn-sm btn-danger">Reset Semua</button>
         </div>
       </div>
 
-      <div class="toolbar">
-        <button id="shuffleGiftBtn" type="button" class="btn-primary">Acak Pasangan Tukar Kado</button>
+      <div class="gift-stage">
+        <div class="gift-wheel-col">
+          <div class="gift-wheel-box">
+            <div class="gift-wheel-pointer" aria-hidden="true"></div>
+            <canvas id="giftWheelCanvas" width="360" height="360" aria-label="Roda Spinwheel Tukar Kado"></canvas>
+          </div>
+          <span id="giftWheelCounter" class="settings-total">Sisa nomor kado: 0</span>
+        </div>
+
+        <div class="gift-controls-col">
+          <div class="gift-turn-card">
+            <label for="giftSpinnerSelect" class="gift-turn-label">Peserta yang Sedang Memutar</label>
+            <select id="giftSpinnerSelect" class="gift-turn-select" aria-label="Pilih peserta yang sedang memutar"></select>
+            <p id="giftSafeNote" class="gift-safe-note">
+              Nomor kado milik peserta yang sedang memutar otomatis dikecualikan dari roda dan dilindungi anti-deadlock, sehingga 100% dijamin tidak pernah mendapat nomor sendiri.
+            </p>
+          </div>
+
+          <button id="spinGiftWheelBtn" type="button" class="btn-primary gift-spin-btn">Putar Spinwheel Kado</button>
+
+          <div class="gift-meta-row">
+            <label class="gift-filter-label" for="giftSecretToggle">
+              <input id="giftSecretToggle" type="checkbox" checked />
+              <span>Rahasiakan pemilik kado (tampilkan nomor saja)</span>
+            </label>
+            <button id="shuffleGiftBtn" type="button" class="btn-sm">Acak Semua Sekaligus</button>
+          </div>
+        </div>
       </div>
 
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>No</th>
-              <th>Pemberi Kado</th>
-              <th>Memberikan Kado Kepada</th>
-              <th>Status Kado</th>
+              <th>No. Kado</th>
+              <th>Peserta (Pemilik Kado)</th>
+              <th>Mendapat Kado</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody id="giftPairsBody">
-            <tr><td colspan="4" class="empty-cell">Belum ada peserta yang mengumpulkan kado. Centang Kado: Sudah di tab Peserta & Checklist agar langsung tampil di sini.</td></tr>
+            <tr><td colspan="4" class="empty-cell">Belum ada peserta yang mengumpulkan kado. Klik Kado: Sudah di tab Peserta & Checklist atau klik Tandai Semua Kado Terkumpul.</td></tr>
           </tbody>
         </table>
       </div>
@@ -1431,6 +1623,20 @@
     </div>
   </div>
 
+  <!-- GIFT WINNER CELEBRATION MODAL -->
+  <canvas id="giftConfettiCanvas" class="hidden" aria-hidden="true"></canvas>
+  <div id="giftWinnerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="giftWinnerTitle">
+    <div class="modal-card">
+      <h2 id="giftWinnerTitle" class="modal-title">Hasil Spinwheel Tukar Kado</h2>
+      <p id="giftWinnerSub" class="modal-desc"></p>
+      <div id="giftWinnerBig" class="gift-winner-big">Kado #1</div>
+      <p id="giftWinnerOwner" class="modal-desc" style="margin-bottom: 18px;"></p>
+      <div class="modal-actions">
+        <button id="giftWinnerCloseBtn" type="button" class="btn-primary">Lanjut Peserta Berikutnya</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const SUPABASE_URL = "https://bpyamvvupkqffbymnnfx.supabase.co";
@@ -1500,11 +1706,30 @@
       const exportCsvBtn = document.getElementById("exportCsvBtn");
 
       const giftSummarySub = document.getElementById("giftSummarySub");
+      const markAllGiftsBtn = document.getElementById("markAllGiftsBtn");
       const shuffleGiftBtn = document.getElementById("shuffleGiftBtn");
       const copyGiftWaBtn = document.getElementById("copyGiftWaBtn");
       const resetGiftPairsBtn = document.getElementById("resetGiftPairsBtn");
       const giftPairsBody = document.getElementById("giftPairsBody");
+      const giftWheelCanvas = document.getElementById("giftWheelCanvas");
+      const giftWheelCtx = giftWheelCanvas ? giftWheelCanvas.getContext("2d") : null;
+      const giftWheelCounter = document.getElementById("giftWheelCounter");
+      const giftSpinnerSelect = document.getElementById("giftSpinnerSelect");
+      const giftSafeNote = document.getElementById("giftSafeNote");
+      const spinGiftWheelBtn = document.getElementById("spinGiftWheelBtn");
+      const giftSecretToggle = document.getElementById("giftSecretToggle");
+      const giftConfettiCanvas = document.getElementById("giftConfettiCanvas");
+      const giftWinnerModal = document.getElementById("giftWinnerModal");
+      const giftWinnerSub = document.getElementById("giftWinnerSub");
+      const giftWinnerBig = document.getElementById("giftWinnerBig");
+      const giftWinnerOwner = document.getElementById("giftWinnerOwner");
+      const giftWinnerCloseBtn = document.getElementById("giftWinnerCloseBtn");
+
       let activeTabIndex = 0;
+      let isGiftSpinning = false;
+      let giftWheelAngle = 0;
+      let giftAudioCtx = null;
+      let giftSelectedId = "";
 
       const categoryEditorList = document.getElementById("categoryEditorList");
       const addCategoryForm = document.getElementById("addCategoryForm");
@@ -2228,42 +2453,355 @@
         }
       }
 
+      function getGiftPool() {
+        return assignments
+          .filter(function (a) { return Boolean(a.gift_collected); })
+          .slice()
+          .sort(function (a, b) { return (a.turn_number || 0) - (b.turn_number || 0); })
+          .map(function (a, idx) {
+            return Object.assign({}, a, { giftNum: idx + 1 });
+          });
+      }
+
+      function parseGiftRecipient(raw, pool) {
+        if (!raw) return null;
+        const m = String(raw).match(/^Kado\s*#(\d+)\s*\((.+)\)$/);
+        if (m) {
+          return { giftNum: parseInt(m[1], 10), ownerName: m[2].trim() };
+        }
+        const byName = (pool || []).find(function (p) { return p.name === raw; });
+        if (byName) {
+          return { giftNum: byName.giftNum, ownerName: byName.name };
+        }
+        return { giftNum: null, ownerName: String(raw) };
+      }
+
+      function formatGiftRecipientDisplay(raw, pool) {
+        const parsed = parseGiftRecipient(raw, pool);
+        if (!parsed) return "";
+        const hideOwner = giftSecretToggle ? giftSecretToggle.checked : true;
+        if (parsed.giftNum !== null) {
+          return hideOwner ? ("Kado #" + parsed.giftNum) : ("Kado #" + parsed.giftNum + " (" + parsed.ownerName + ")");
+        }
+        return parsed.ownerName;
+      }
+
+      function getClaimedGiftNums(pool) {
+        const claimed = new Set();
+        pool.forEach(function (item) {
+          const parsed = parseGiftRecipient(item.gift_recipient, pool);
+          if (parsed && parsed.giftNum !== null) {
+            claimed.add(parsed.giftNum);
+          }
+        });
+        return claimed;
+      }
+
+      // Mathematically guaranteed 100% Anti-Self-Assignment + Anti-Deadlock picker!
+      function pickSafeGiftTarget(pool, currentItem) {
+        const claimed = getClaimedGiftNums(pool);
+        const unspun = pool.filter(function (p) { return !p.gift_recipient; });
+        const available = pool.filter(function (p) { return !claimed.has(p.giftNum); });
+
+        // Rule 1: Strictly exclude currentItem's own gift number
+        const candidates = available.filter(function (p) {
+          return p.id !== currentItem.id && p.giftNum !== currentItem.giftNum;
+        });
+        if (candidates.length === 0) return null;
+
+        // Rule 2: Anti-deadlock when exactly 2 unspun participants remain.
+        // If the other remaining participant's own gift number is still unclaimed,
+        // currentItem MUST claim it now so the last participant is never stuck with their own number!
+        if (unspun.length === 2) {
+          const other = unspun.find(function (u) { return u.id !== currentItem.id; });
+          if (other) {
+            const mustPick = candidates.find(function (c) { return c.id === other.id || c.giftNum === other.giftNum; });
+            if (mustPick) return mustPick;
+          }
+        }
+
+        const picked = candidates[Math.floor(Math.random() * candidates.length)];
+        if (!picked || picked.id === currentItem.id || picked.giftNum === currentItem.giftNum) {
+          throw new Error("Pelanggaran aturan: peserta tidak boleh mendapat nomor sendiri.");
+        }
+        return picked;
+      }
+
+      function getWheelSlicesForCurrent(pool, currentItem) {
+        const claimed = getClaimedGiftNums(pool);
+        const available = pool.filter(function (p) { return !claimed.has(p.giftNum); });
+        if (!currentItem) return available;
+        // Visually exclude current spinner's own gift number from the wheel!
+        return available.filter(function (p) {
+          return p.id !== currentItem.id && p.giftNum !== currentItem.giftNum;
+        });
+      }
+
+      function ensureGiftAudio() {
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return null;
+        if (!giftAudioCtx) giftAudioCtx = new Ctor();
+        if (giftAudioCtx.state === "suspended") giftAudioCtx.resume().catch(function () {});
+        return giftAudioCtx;
+      }
+
+      function playGiftTick() {
+        const ac = ensureGiftAudio();
+        if (!ac || ac.state !== "running") return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(760, now);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.035);
+        g.gain.setValueAtTime(0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      }
+
+      function playGiftFanfare() {
+        const ac = ensureGiftAudio();
+        if (!ac || ac.state !== "running") return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach(function (freq, i) {
+          const start = ac.currentTime + i * 0.085;
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, start);
+          g.gain.setValueAtTime(0.001, start);
+          g.gain.linearRampToValueAtTime(0.14, start + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, start + 0.32);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(start);
+          osc.stop(start + 0.35);
+        });
+      }
+
+      function launchGiftConfetti() {
+        if (!giftConfettiCanvas) return;
+        const c = giftConfettiCanvas;
+        const cctx = c.getContext("2d");
+        c.width = window.innerWidth;
+        c.height = window.innerHeight;
+        c.classList.remove("hidden");
+
+        const colors = ["#00529b", "#f37021", "#15803d", "#be123c", "#f59e0b", "#7c3aed"];
+        const parts = [];
+        for (let i = 0; i < 95; i++) {
+          parts.push({
+            x: c.width * 0.5 + (Math.random() - 0.5) * 140,
+            y: c.height * 0.42 + (Math.random() - 0.5) * 60,
+            vx: (Math.random() - 0.5) * 12,
+            vy: -4 - Math.random() * 9,
+            size: 5 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            col: colors[i % colors.length]
+          });
+        }
+
+        const startT = performance.now();
+        function step(now) {
+          const dt = now - startT;
+          cctx.clearRect(0, 0, c.width, c.height);
+          parts.forEach(function (p) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.24;
+            p.rot += p.vrot;
+            cctx.save();
+            cctx.translate(p.x, p.y);
+            cctx.rotate(p.rot);
+            cctx.fillStyle = p.col;
+            cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            cctx.restore();
+          });
+          if (dt < 2400) {
+            requestAnimationFrame(step);
+          } else {
+            cctx.clearRect(0, 0, c.width, c.height);
+            c.classList.add("hidden");
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      function drawGiftWheel(slices, angleRad) {
+        if (!giftWheelCanvas || !giftWheelCtx) return;
+        const w = giftWheelCanvas.width;
+        const h = giftWheelCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = Math.min(cx, cy) - 10;
+
+        giftWheelCtx.clearRect(0, 0, w, h);
+
+        if (!slices || slices.length === 0) {
+          giftWheelCtx.beginPath();
+          giftWheelCtx.arc(cx, cy, r, 0, Math.PI * 2);
+          giftWheelCtx.fillStyle = "#e2e8f0";
+          giftWheelCtx.fill();
+          giftWheelCtx.lineWidth = 4;
+          giftWheelCtx.strokeStyle = "#cbd5e1";
+          giftWheelCtx.stroke();
+
+          giftWheelCtx.fillStyle = "#475569";
+          giftWheelCtx.font = "700 16px 'Segoe UI', system-ui, sans-serif";
+          giftWheelCtx.textAlign = "center";
+          giftWheelCtx.textBaseline = "middle";
+          giftWheelCtx.fillText("Semua Kado Sudah Terbagi", cx, cy);
+          return;
+        }
+
+        const sliceArc = (Math.PI * 2) / slices.length;
+        for (let i = 0; i < slices.length; i++) {
+          const startA = angleRad + i * sliceArc;
+          const endA = startA + sliceArc;
+          const col = PRESET_COLORS[(slices[i].giftNum - 1) % PRESET_COLORS.length];
+
+          giftWheelCtx.beginPath();
+          giftWheelCtx.moveTo(cx, cy);
+          giftWheelCtx.arc(cx, cy, r, startA, endA);
+          giftWheelCtx.closePath();
+          giftWheelCtx.fillStyle = col;
+          giftWheelCtx.fill();
+          giftWheelCtx.lineWidth = 2;
+          giftWheelCtx.strokeStyle = "#ffffff";
+          giftWheelCtx.stroke();
+
+          giftWheelCtx.save();
+          giftWheelCtx.translate(cx, cy);
+          giftWheelCtx.rotate(startA + sliceArc / 2);
+          giftWheelCtx.fillStyle = "#ffffff";
+          giftWheelCtx.font = slices.length > 14 ? "800 13px ui-monospace, Consolas, monospace" : "800 16px ui-monospace, Consolas, monospace";
+          giftWheelCtx.textAlign = "right";
+          giftWheelCtx.textBaseline = "middle";
+          giftWheelCtx.fillText("#" + slices[i].giftNum, r - 16, 0);
+          giftWheelCtx.restore();
+        }
+
+        // Outer rim
+        giftWheelCtx.beginPath();
+        giftWheelCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        giftWheelCtx.lineWidth = 5;
+        giftWheelCtx.strokeStyle = "#0f172a";
+        giftWheelCtx.stroke();
+
+        // Center hub
+        giftWheelCtx.beginPath();
+        giftWheelCtx.arc(cx, cy, 28, 0, Math.PI * 2);
+        giftWheelCtx.fillStyle = "#0f172a";
+        giftWheelCtx.fill();
+        giftWheelCtx.lineWidth = 3;
+        giftWheelCtx.strokeStyle = "#ffffff";
+        giftWheelCtx.stroke();
+
+        giftWheelCtx.fillStyle = "#ffffff";
+        giftWheelCtx.font = "800 12px 'Segoe UI', system-ui, sans-serif";
+        giftWheelCtx.textAlign = "center";
+        giftWheelCtx.textBaseline = "middle";
+        giftWheelCtx.fillText("KADO", cx, cy);
+      }
+
       function renderGiftExchangeTable() {
         if (!giftPairsBody) return;
         giftPairsBody.innerHTML = "";
 
-        const visibleList = assignments.filter(function (a) { return Boolean(a.gift_collected); });
-        const pairedCount = visibleList.filter(function (a) { return Boolean(a.gift_recipient); }).length;
+        const pool = getGiftPool();
+        const unspun = pool.filter(function (a) { return !a.gift_recipient; });
+        const pairedCount = pool.length - unspun.length;
+        const uncollectedCount = assignments.filter(function (a) { return !a.gift_collected; }).length;
+
+        if (markAllGiftsBtn) {
+          markAllGiftsBtn.classList.toggle("hidden", uncollectedCount === 0);
+        }
 
         if (giftSummarySub) {
-          if (visibleList.length < 2) {
-            giftSummarySub.textContent = "Peserta yang sudah kumpul kado: " + visibleList.length + " orang. Centang Kado: Sudah minimal 2 peserta di tab Peserta & Checklist agar bisa diacak.";
+          if (pool.length < 2) {
+            giftSummarySub.textContent = "Peserta yang sudah kumpul kado: " + pool.length + " orang. Minimal 2 peserta diperlukan untuk memutar spinwheel tukar kado.";
           } else {
-            giftSummarySub.textContent = "Peserta siap diacak: " + visibleList.length + " orang (" + pairedCount + " sudah punya pasangan). Bisa diacak ulang kapan saja saat peserta baru mengumpulkan kado.";
+            giftSummarySub.textContent = "Peserta ikut tukar kado: " + pool.length + " orang (" + pairedCount + "/" + pool.length + " sudah dapat nomor kado).";
           }
         }
 
         if (shuffleGiftBtn) {
-          shuffleGiftBtn.disabled = visibleList.length < 2;
+          shuffleGiftBtn.disabled = isGiftSpinning || pool.length < 2;
         }
 
-        if (visibleList.length === 0) {
+        // Populate current spinner dropdown (unspun participants only)
+        if (giftSpinnerSelect) {
+          const prevVal = giftSelectedId || giftSpinnerSelect.value;
+          giftSpinnerSelect.innerHTML = "";
+          if (unspun.length === 0) {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = pool.length < 2 ? "Menunggu minimal 2 peserta kumpul kado" : "Semua peserta sudah memutar spinwheel!";
+            giftSpinnerSelect.appendChild(opt);
+            giftSpinnerSelect.disabled = true;
+            giftSelectedId = "";
+          } else {
+            giftSpinnerSelect.disabled = isGiftSpinning;
+            unspun.forEach(function (item) {
+              const opt = document.createElement("option");
+              opt.value = item.id;
+              opt.textContent = item.name + " (Pemilik Kado #" + item.giftNum + ")";
+              giftSpinnerSelect.appendChild(opt);
+            });
+            const stillThere = unspun.some(function (u) { return u.id === prevVal; });
+            giftSelectedId = stillThere ? prevVal : unspun[0].id;
+            giftSpinnerSelect.value = giftSelectedId;
+          }
+        }
+
+        const currentSpinner = unspun.find(function (u) { return u.id === giftSelectedId; }) || unspun[0] || null;
+        const slices = getWheelSlicesForCurrent(pool, currentSpinner);
+
+        if (giftSafeNote) {
+          if (currentSpinner) {
+            giftSafeNote.textContent = "Giliran " + currentSpinner.name + ": Kado #" + currentSpinner.giftNum + " (milik sendiri) otomatis dikecualikan dari roda & dilindungi anti-deadlock.";
+          } else if (pool.length >= 2) {
+            giftSafeNote.textContent = "Semua peserta sudah mendapatkan nomor kado dan 100% tidak ada yang mendapat nomor sendiri.";
+          } else {
+            giftSafeNote.textContent = "Nomor kado milik peserta yang sedang memutar otomatis dikecualikan dari roda, sehingga 100% dijamin tidak pernah mendapat nomor sendiri.";
+          }
+        }
+
+        if (giftWheelCounter) {
+          giftWheelCounter.textContent = "Sisa nomor kado belum diambil: " + (pool.length - pairedCount) + " / " + pool.length;
+        }
+
+        if (spinGiftWheelBtn) {
+          spinGiftWheelBtn.disabled = isGiftSpinning || pool.length < 2 || !currentSpinner || slices.length === 0;
+        }
+
+        if (!isGiftSpinning) {
+          drawGiftWheel(slices, giftWheelAngle);
+        }
+
+        if (pool.length === 0) {
           const tr = document.createElement("tr");
           const td = document.createElement("td");
           td.colSpan = 4;
           td.className = "empty-cell";
-          td.textContent = "Belum ada peserta yang mengumpulkan kado. Klik Kado: Sudah di tab Peserta & Checklist agar langsung tampil di sini.";
+          td.textContent = "Belum ada peserta yang mengumpulkan kado. Klik Kado: Sudah di tab Peserta & Checklist atau klik Tandai Semua Kado Terkumpul.";
           tr.appendChild(td);
           giftPairsBody.appendChild(tr);
           return;
         }
 
-        visibleList.forEach(function (entry, idx) {
+        pool.forEach(function (entry) {
           const tr = document.createElement("tr");
 
           const tdNo = document.createElement("td");
-          tdNo.className = "mono";
-          tdNo.textContent = String(idx + 1);
+          const badge = document.createElement("span");
+          badge.className = "gift-num-badge";
+          badge.textContent = "#" + entry.giftNum;
+          tdNo.appendChild(badge);
 
           const tdGiver = document.createElement("td");
           tdGiver.style.fontWeight = "600";
@@ -2271,17 +2809,18 @@
 
           const tdReceiver = document.createElement("td");
           if (entry.gift_recipient) {
-            tdReceiver.style.fontWeight = "700";
-            tdReceiver.style.color = "var(--accent)";
-            tdReceiver.textContent = entry.gift_recipient;
+            const pill = document.createElement("span");
+            pill.className = "gift-result-pill";
+            pill.textContent = formatGiftRecipientDisplay(entry.gift_recipient, pool);
+            tdReceiver.appendChild(pill);
           } else {
             tdReceiver.style.color = "var(--text-muted)";
-            tdReceiver.textContent = "Belum diacak";
+            tdReceiver.textContent = "Belum spin";
           }
 
           const tdGiftStatus = document.createElement("td");
-          tdGiftStatus.textContent = entry.gift_collected ? "Kado terkumpul" : "Belum kumpul";
-          tdGiftStatus.style.color = entry.gift_collected ? "var(--success-text)" : "var(--text-muted)";
+          tdGiftStatus.textContent = entry.gift_recipient ? "Selesai" : "Menunggu giliran";
+          tdGiftStatus.style.color = entry.gift_recipient ? "var(--success-text)" : "var(--text-muted)";
 
           tr.appendChild(tdNo);
           tr.appendChild(tdGiver);
@@ -2291,8 +2830,137 @@
         });
       }
 
+      async function spinGiftWheelForCurrent() {
+        if (isGiftSpinning) return;
+        const pool = getGiftPool();
+        const unspun = pool.filter(function (p) { return !p.gift_recipient; });
+        if (pool.length < 2 || unspun.length === 0) return;
+
+        const currentItem = unspun.find(function (u) { return u.id === giftSelectedId; }) || unspun[0];
+        const slices = getWheelSlicesForCurrent(pool, currentItem);
+        const picked = pickSafeGiftTarget(pool, currentItem);
+        if (!picked) {
+          showBanner("Tidak ada nomor kado tersisa yang valid. Coba Reset Semua lalu putar ulang.", "error");
+          return;
+        }
+
+        const winIdx = slices.findIndex(function (s) { return s.id === picked.id; });
+        if (winIdx === -1) {
+          showBanner("Terjadi ketidaksesuaian indeks roda. Muat ulang data.", "error");
+          return;
+        }
+
+        isGiftSpinning = true;
+        spinGiftWheelBtn.disabled = true;
+        if (giftSpinnerSelect) giftSpinnerSelect.disabled = true;
+        if (shuffleGiftBtn) shuffleGiftBtn.disabled = true;
+        if (resetGiftPairsBtn) resetGiftPairsBtn.disabled = true;
+        ensureGiftAudio();
+
+        // Compute target angle so slice winIdx stops dead-center under top pointer (-PI/2)
+        const sliceArc = (Math.PI * 2) / slices.length;
+        const jitter = (Math.random() - 0.5) * sliceArc * 0.55;
+        const targetSliceCenter = winIdx * sliceArc + sliceArc / 2 + jitter;
+        const pointerAngle = -Math.PI / 2;
+        const normCurrent = ((giftWheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        let delta = (pointerAngle - targetSliceCenter - normCurrent) % (Math.PI * 2);
+        if (delta < 0) delta += Math.PI * 2;
+        const extraSpins = (6 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+        const startAngle = giftWheelAngle;
+        const totalRotation = extraSpins + delta;
+        const durationMs = 5400;
+        const startTime = performance.now();
+        let lastTickSlice = -1;
+
+        function animate(now) {
+          const p = Math.min(1, (now - startTime) / durationMs);
+          // Dramatic slow-motion ease-out
+          const eased = 1 - Math.pow(1 - p, 4.2);
+          giftWheelAngle = startAngle + totalRotation * eased;
+          drawGiftWheel(slices, giftWheelAngle);
+
+          // Tick sound on each slice boundary crossing
+          const relAngle = (((pointerAngle - giftWheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          const curSlice = Math.floor(relAngle / sliceArc);
+          if (curSlice !== lastTickSlice) {
+            lastTickSlice = curSlice;
+            playGiftTick();
+          }
+
+          if (p < 1) {
+            requestAnimationFrame(animate);
+            return;
+          }
+
+          // Persist result to Supabase immediately
+          const storedValue = "Kado #" + picked.giftNum + " (" + picked.name + ")";
+          fetch(SUPABASE_URL + "/rest/v1/potloki_assignments?id=eq." + encodeURIComponent(currentItem.id), {
+            method: "PATCH",
+            headers: SB_HEADERS,
+            body: JSON.stringify({ gift_recipient: storedValue })
+          })
+            .then(function (r) {
+              if (!r.ok) throw new Error("Status " + r.status);
+              const targetAsg = assignments.find(function (a) { return a.id === currentItem.id; });
+              if (targetAsg) targetAsg.gift_recipient = storedValue;
+
+              playGiftFanfare();
+              launchGiftConfetti();
+
+              const hideOwner = giftSecretToggle ? giftSecretToggle.checked : true;
+              if (giftWinnerSub) {
+                giftWinnerSub.textContent = currentItem.name + " (Pemilik Kado #" + currentItem.giftNum + ") mendapatkan:";
+              }
+              if (giftWinnerBig) {
+                giftWinnerBig.textContent = "Kado #" + picked.giftNum;
+              }
+              if (giftWinnerOwner) {
+                giftWinnerOwner.textContent = hideOwner
+                  ? "Pemilik kado dirahasiakan sampai sesi Buka Kado."
+                  : "Kado milik: " + picked.name;
+              }
+              if (giftWinnerModal) giftWinnerModal.classList.remove("hidden");
+            })
+            .catch(function (err) {
+              showBanner("Gagal menyimpan hasil spin tukar kado: " + err.message, "error");
+            })
+            .finally(function () {
+              isGiftSpinning = false;
+              if (resetGiftPairsBtn) resetGiftPairsBtn.disabled = false;
+              giftSelectedId = "";
+              renderGiftExchangeTable();
+            });
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      async function markAllGiftsCollected() {
+        const uncollected = assignments.filter(function (a) { return !a.gift_collected; });
+        if (uncollected.length === 0) return;
+        markAllGiftsBtn.disabled = true;
+        try {
+          await Promise.all(uncollected.map(function (a) {
+            return fetch(SUPABASE_URL + "/rest/v1/potloki_assignments?id=eq." + encodeURIComponent(a.id), {
+              method: "PATCH",
+              headers: SB_HEADERS,
+              body: JSON.stringify({ gift_collected: true })
+            }).then(function (r) {
+              if (!r.ok) throw new Error("Status " + r.status);
+              a.gift_collected = true;
+            });
+          }));
+          renderAll(false);
+          showBanner("Semua " + assignments.length + " peserta ditandai sudah mengumpulkan kado.", "success");
+        } catch (err) {
+          showBanner("Gagal menandai kado terkumpul: " + err.message, "error");
+        } finally {
+          markAllGiftsBtn.disabled = false;
+        }
+      }
+
       async function shuffleAndSaveGiftExchange() {
-        const pool = assignments.filter(function (a) { return Boolean(a.gift_collected); });
+        const pool = getGiftPool();
 
         if (pool.length < 2) {
           showBanner("Minimal 2 peserta yang sudah mengumpulkan kado diperlukan untuk mengacak pasangan.", "warning");
@@ -2312,7 +2980,10 @@
         for (let i = 0; i < order.length; i++) {
           const giver = order[i];
           const receiver = order[(i + 1) % order.length];
-          recipientById.set(giver.id, receiver.name);
+          if (giver.id === receiver.id || giver.giftNum === receiver.giftNum) {
+            throw new Error("Self-assignment terdeteksi.");
+          }
+          recipientById.set(giver.id, "Kado #" + receiver.giftNum + " (" + receiver.name + ")");
         }
 
         shuffleGiftBtn.disabled = true;
@@ -2329,7 +3000,7 @@
             });
           }));
           renderGiftExchangeTable();
-          showBanner("Pasangan tukar kado untuk " + order.length + " peserta berhasil diacak dan disimpan.", "success");
+          showBanner("Nomor tukar kado untuk " + order.length + " peserta berhasil diacak (100% anti-nomor sendiri).", "success");
         } catch (err) {
           showBanner("Gagal menyimpan pasangan tukar kado: " + err.message, "error");
         } finally {
@@ -2338,6 +3009,7 @@
       }
 
       async function resetGiftExchangePairs() {
+        if (isGiftSpinning) return;
         const paired = assignments.filter(function (a) { return Boolean(a.gift_recipient); });
         if (paired.length === 0) return;
         resetGiftPairsBtn.disabled = true;
@@ -2352,21 +3024,23 @@
               a.gift_recipient = null;
             });
           }));
+          giftSelectedId = "";
           renderGiftExchangeTable();
-          showBanner("Pasangan tukar kado berhasil direset.", "success");
+          showBanner("Hasil spinwheel tukar kado berhasil direset.", "success");
         } catch (err) {
-          showBanner("Gagal mereset pasangan tukar kado: " + err.message, "error");
+          showBanner("Gagal mereset tukar kado: " + err.message, "error");
         } finally {
           resetGiftPairsBtn.disabled = false;
         }
       }
 
       function buildGiftWaText() {
-        const paired = assignments.filter(function (a) { return Boolean(a.gift_recipient); });
-        if (paired.length === 0) return "Belum ada pasangan tukar kado POTLOKI.";
-        const lines = ["Daftar Pasangan Tukar Kado POTLOKI", "Menara BRILiaN Lt. 37", ""];
+        const pool = getGiftPool();
+        const paired = pool.filter(function (a) { return Boolean(a.gift_recipient); });
+        if (paired.length === 0) return "Belum ada hasil tukar kado POTLOKI.";
+        const lines = ["Hasil Spinwheel Tukar Kado POTLOKI", "Menara BRILiaN Lt. 37", ""];
         paired.forEach(function (a, i) {
-          lines.push((i + 1) + ". " + a.name + " -> " + a.gift_recipient);
+          lines.push((i + 1) + ". " + a.name + " (Kado #" + a.giftNum + ") -> " + formatGiftRecipientDisplay(a.gift_recipient, pool));
         });
         return lines.join("\n");
       }
@@ -2418,6 +3092,29 @@
       });
       exportCsvBtn.addEventListener("click", exportCsv);
 
+      if (markAllGiftsBtn) {
+        markAllGiftsBtn.addEventListener("click", markAllGiftsCollected);
+      }
+      if (spinGiftWheelBtn) {
+        spinGiftWheelBtn.addEventListener("click", spinGiftWheelForCurrent);
+      }
+      if (giftSpinnerSelect) {
+        giftSpinnerSelect.addEventListener("change", function () {
+          giftSelectedId = giftSpinnerSelect.value;
+          renderGiftExchangeTable();
+        });
+      }
+      if (giftSecretToggle) {
+        giftSecretToggle.addEventListener("change", renderGiftExchangeTable);
+      }
+      if (giftWinnerCloseBtn && giftWinnerModal) {
+        giftWinnerCloseBtn.addEventListener("click", function () {
+          giftWinnerModal.classList.add("hidden");
+        });
+        giftWinnerModal.addEventListener("click", function (e) {
+          if (e.target === giftWinnerModal) giftWinnerModal.classList.add("hidden");
+        });
+      }
       if (shuffleGiftBtn) {
         shuffleGiftBtn.addEventListener("click", shuffleAndSaveGiftExchange);
       }
@@ -2492,10 +3189,10 @@
         setAuthenticated(false);
       });
 
-      // Silent background auto-refresh every 10s when authenticated, tab visible, and not editing category settings (tab index 2)
+      // Silent background auto-refresh every 10s when authenticated, tab visible, not editing category settings (tab index 2), and not spinning gift wheel
       let isAdminPolling = false;
       async function pollAssignmentsInBackground() {
-        if (isAdminPolling || adminApp.classList.contains("hidden") || document.visibilityState !== "visible" || activeTabIndex === 2) {
+        if (isAdminPolling || isGiftSpinning || adminApp.classList.contains("hidden") || document.visibilityState !== "visible" || activeTabIndex === 2) {
           return;
         }
         isAdminPolling = true;
